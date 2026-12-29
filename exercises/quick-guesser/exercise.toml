@@ -27,4 +27,5 @@ title = "Repairing a guess"
 task = "A cheap model drew a token from its shares `cheap`; the right shares are `wanted`. Write `repair(guess, cheap, wanted, first, second)`: keep the guess when first < wanted[guess] / cheap[guess]. Otherwise draw another token, with `second`, from the shares max(wanted - cheap, 0) made to sum to 1: walk through the tokens and take the first whose running sum is above `second`. `first` and `second` are random numbers from 0 to 1. Return the token and whether the guess was kept. The tokens must come out as if drawn from `wanted`."
 question = "Which tokens does the cheap model guess too rarely? Where must the missing share come from when a guess is turned down?"
 why = "A token that the cheap model likes too much is kept with wanted/cheap only, so it ends up with its right share. What is missing are exactly the tokens it likes too little, and the second draw hands out that difference. Drawing again from the right shares would be plausible and wrong: overrated tokens would get a second chance. So a bad cheap model costs speed, never quality."
+say = [["the large model", "the right shares"]]
 giveaways = ['not from `?wanted']

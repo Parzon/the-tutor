@@ -1,6 +1,6 @@
 [project]
 name = "the-tutor"
-version = "0.1.0"
+version = "0.2.0"
 description = "A terminal tutor that makes you try first, gives hints one step at a time and brings things back before you forget them"
 readme = "README.md"
 requires-python = ">=3.12"

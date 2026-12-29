@@ -7,6 +7,7 @@ For code the first form's solution and known mistakes are carried over (dress.py
 The idea of the first form must pass there, and every mistake must fail at the same check.
 """
 
+import re
 import runpy
 import tomllib
 
@@ -92,11 +93,40 @@ def test_no_hint_of_a_form_gives_its_answer_away(name, number, local_run):
             assert gives_away(text, form, actual, facts) == []
 
 
+TURNED = {  # name: (said and right, said and wrong)
+    "name-lookup": ("The last one", "the first value"),
+    "cache-contents": ("the queries", "the values"),
+    "prompt-order": ("nothing at all", "all of it"),
+    "retry-what": ("an idempotency key", "a timestamp"),
+    "base-rate": ("probably a false alarm", "it's real"),
+    "lora-merge": ("the alpha over r scaling", "to quantize"),
+    "loss-shift": ("after the tenth", "after token eleven"),
+    "softmax-shift": ("not at all", "the larger ones get higher"),
+    "temperature-up": ("I lower it", "raise it"),
+    "kappa-why": ("you'd get that by always saying good", "the sample is too small"),
+    "atomic-file": ("a half written file", "the old file"),
+    "utf8-cut": ("anything with emoji", "very long text"),
+    "gather-order": ("No, I'd use as_completed", "yes"),
+    "super-means": ("that's not a bug, it follows the resolution order", "that must be a bug"),
+    "data-descriptor": ("dunder set", "dunder get"),
+    "float-order": ("add it at the end", "first"),
+    "speculative-quality": ("no, only slower", "yes, they do"),
+    "chain-errors": ("ninety-five", "about eighty percent"),
+    "semaphore-word": ("all of them", "only three"),
+    "top-p-cross": ("just one", "none"),
+}
+
+
 def test_the_turned_questions():
+    assert set(TURNED) == set(SPOKEN)
     for name, exercise in SPOKEN.items():
-        form = exercise.form(2) if exercise.others else exercise
+        form = exercise.form(2)
         assert form.task != exercise.task, name
-        assert form.why == exercise.why or form.why, name
+        right, wrong = TURNED[name]
+        assert (told(form, right), told(form, wrong)) == (True, False), name
+        assert form.answer != exercise.answer, name
+        for hint in (form.question, form.pointer):
+            assert not re.search(rf"\b{re.escape(form.answer.split('.')[0])}\b", hint, re.IGNORECASE), name
         assert form.task.endswith("?"), name
         assert told(form, "bananas") is None, name
 

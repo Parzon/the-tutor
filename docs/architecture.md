@@ -129,6 +129,14 @@ From `hinted` there is no way to the next hint except through a new try. A try m
 | One open exercise at the desk, one by voice | a unique index on open episodes |
 | Sureness before the verdict | `sure NOT NULL`, written before the run |
 
+**Forms.** An exercise has two or three forms with the same right idea: other numbers and names, or the question turned round. They take turns, counted by how often it was tried, so the last answer does not fit the next time. Which form was given is stored with each sitting. That two forms ask for the same idea is shown by running, in `tests/test_forms.py`:
+
+| Kind | What must hold for every form |
+|---|---|
+| Prediction | One rule in `idea.py`, which never runs the program, foretells the output; each known wrong belief, also written as a rule, fails |
+| Code | The first form's solution, carried over by `dress.py`, passes; each of its known mistakes fails at the same check |
+| Spoken | Sample answers, one right and one wrong; that the idea is the same was only read |
+
 **What it is worth.** Only work without help counts as remembered:
 
 | How it went | Grade for FSRS |
@@ -144,4 +152,5 @@ From `hinted` there is no way to the next hint except through a new try. A try m
 - **Where state lives.** Tries, hints and results in the record. The schedule is stored nowhere: it is calculated from the record each time.
 - **When it is killed.** A try is on disk before it runs; the next start judges it. A hint is on disk before it is shown; `show` repeats it. Results and the end of an exercise are one transaction.
 - **What comes in from outside.** The learner's code runs only in the sandbox; the tutor itself only parses it. What the model says is shown after the gates, as text. What was heard is matched against fixed patterns.
+- **A newer record version** is made from an older one at opening, in one transaction. Version 2 added the form.
 - **Days** are the learner's calendar days (`--zone`), so that Monday 20:00 to Tuesday 19:00 is one day.

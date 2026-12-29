@@ -63,9 +63,16 @@ def test_a_sitting_with_a_confident_mistake_and_its_return(tutor):
     assert "A review is due." in tutor("due", day=30)[1]
     assert "covered" in tutor("museum", day=30)[1]
     assert "Back for review: due today." in tutor("next", day=30)[1]
-    tutor("try", "--answer", "[2,2,2] [0,1,2]", "--why", "names", "--sure", "80", day=30)
-    assert "Laid to rest" in tutor("museum", day=30)[1]
-    assert "1 to 6 days      1 of 1" in tutor("progress", day=30)[1]
+    by_heart = ("--answer", "[2,2,2] [0,1,2]", "--why", "that was it yesterday", "--sure", "60")
+    assert "Wrong." in tutor("try", *by_heart, day=30)[1]  # another form: yesterday's answer does not fit
+    assert (
+        "It comes back in 1 day"
+        in tutor("try", "--answer", "[10,20] [20,20]", "--why", "names", "--sure", "80", day=30)[1]
+    )
+    assert "Back for review" in tutor("next", day=31)[1]
+    tutor("try", "--answer", "['z','z','z'] ['x','y','z']", "--why", "names", "--sure", "80", day=31)
+    assert "Laid to rest" in tutor("museum", day=31)[1]
+    assert "1 to 6 days      1 of 2" in tutor("progress", day=31)[1]
 
 
 def test_killed_while_the_answer_runs(tutor):

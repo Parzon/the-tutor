@@ -10,3 +10,5 @@ The global house rules apply (names, tests, errors, safe to run twice). This fil
 - An exercise is a folder in `exercises/`; `tests/test_catalogue.py` says what a whole one is. A known mistake of a "write" exercise has a file `wrong_<check that fails first>.py`.
 - No text before the last rung may contain the answer. Put words that would give it away into `giveaways`.
 - After a change in what the learner sees, make the transcript again: `python tools/play.py docs/transcript.md RUST_FOLDER`.
+- Every exercise of ours has further forms: a `[[form]]` table, `form_2/`, for predictions `idea.py`, for code `dress.py` (used by the tests only) and `adapter.py`. `tests/test_forms.py` shows that all ask for the same idea.
+- The record has users: a change of the tables needs a step in `UPGRADES` and a test that starts from the old version.

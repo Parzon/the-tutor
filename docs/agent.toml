@@ -11,10 +11,13 @@ examples = [
   "When it is called, and I'm eighty percent sure.",
   "Skip this question.",
   "Start a review.",
+  "Ask me something about language models.",
+  "Is anything due for review?",
+  "Let's go on with the questions.",
 ]
 phrases = ["quiz me", "test me", "start a review", "what is due today", "what's due", "give me a hint", "skip this question"]
 slow = false    # a turn takes about a tenth of a second and never waits for the model
 long = true     # "Right", one sentence why, and the next question belong together; a question can have three sentences
 enabled = true
-# While a question is open, every reply of the tutor ends with a question mark, and the next thing the owner says is
-# the answer to it ("the keys and the values", "seventy"). It has to come back to this agent without the model choosing.
+# While a question is open, a reply ends with a question mark and says "expects": {"for_seconds": 90} (contract, point 24):
+# the owner's next words are the answer ("the keys and the values", "seventy") and come back with "answering": true.

@@ -336,7 +336,7 @@ What did you change, and why? (may be empty)
 How sure are you, 0 to 100? 30
 Not yet.
     failed: check_results_in_order
-    AssertionError: 3 jobs, 3 at a time: expected [0, 1, 2], got [<function Counter.job.<locals>.work at 0x773d6c25cf40>, <function Counter.job.<locals>.work at 0x773d6c11f600>, <function Counter.job.<locals>.work at 0x773d6b824d60>]
+    AssertionError: 3 jobs, 3 at a time: expected [0, 1, 2], got [<function Counter.job.<locals>.work at 0x760938244f40>, <function Counter.job.<locals>.work at 0x760938107600>, <function Counter.job.<locals>.work at 0x76093780cd60>]
 Try again, or ask for a hint.
 ```
 ```
@@ -471,38 +471,41 @@ The Museum of Wrong Guesses: 5 on show
     The truth is covered until you have done it again.
     Not met again yet.
 ```
+
+The same exercise, in another form: remembering the number 1.0 does not help.
+
 ```
 $ the-tutor next
 Back for review: due today.
 
 8. Memory for one long conversation
 
-A model with 32 layers uses grouped-query attention: 32 query heads, 8 key-value
-heads, 128 numbers per head, 2 bytes per number. How many GiB does its cache
-take for 8,192 tokens?
+A small model with 24 layers uses grouped-query attention: 16 query heads, 4
+key-value heads, 64 numbers per head, 1 byte per number. How many GiB does its
+cache take for 65,536 tokens?
 
-    layers, query_heads, key_value_heads, head_size = 32, 32, 8, 128
-    tokens, bytes_per_number = 8192, 2
+    layers, query_heads, key_value_heads, head_size = 24, 16, 4, 64
+    tokens, bytes_per_number = 65536, 1
 
-    cache = 0
+    per_token = 0
     for layer in range(layers):
         for tensor in ("keys", "values"):
-            cache += tokens * key_value_heads * head_size * bytes_per_number
-    print(cache / 2**30)
+            per_token += key_value_heads * head_size * bytes_per_number
+    print(tokens * per_token / 2**30)
 
 What does it print? Commit with: try
 ```
 ```
 $ the-tutor try
-It prints: 1.0
-Because: 2 x 32 layers x 8 heads x 128 x 8192 x 2 bytes
+It prints: 0.75
+Because: 2 x 24 layers x 4 heads x 64 x 65536 x 1 byte
 How sure are you, 0 to 100? 95
 Right.
 
-The cache holds keys and values, never queries: 2 x 32 layers x 8 heads x 128 x
-8,192 tokens x 2 bytes = 1 GiB. The number of query heads does not matter, which
-is the whole point of grouping. Doubling the context doubles this for every
-conversation held at once.
+The cache holds keys and values, never queries: 2 x 24 layers x 4 heads x 64 x
+65,536 tokens x 1 byte = 0.75 GiB. The number of query heads does not matter,
+which is the whole point of grouping. Doubling the context doubles this for
+every conversation held at once.
 
 It comes back in 2 days, on 01 January.
 ```
@@ -510,27 +513,26 @@ It comes back in 2 days, on 01 January.
 $ the-tutor next
 Back for review: due today.
 
-9. Softmax without overflow
+9. The logarithm of a sum of exponentials
 
-Write `softmax(scores)` for a list of floats: each share is exp(score) divided
-by the sum of all exp(score). It must also work for scores such as 1000 or
--1000, where exp gives an error or only zeros.
+Write `log_sum(scores)` for a list of floats: the logarithm of the sum of all
+exp(score). It must also work for scores such as 1000 or -1000, where exp gives
+an error or only zeros. (The checks make softmax out of it: each share is
+exp(score - log_sum).)
 
 Your file: ~/.local/share/the-tutor/work/0009-calm-softmax.py
 
 Open it with: edit    Run it with: try
 ```
 
-The learner edits the file. From memory.
+The learner edits the file. The idea is the same, the function is not.
 
 ```py
-from math import exp
+from math import exp, log
 
-def softmax(scores):
-    largest = max(scores)
-    powers = [exp(score - largest) for score in scores]
-    total = sum(powers)
-    return [power / total for power in powers]
+def log_sum(scores):
+    top = max(scores)
+    return top + log(sum(exp(score - top) for score in scores))
 ```
 ```
 $ the-tutor try
@@ -538,10 +540,10 @@ What did you change, and why? (may be empty) take off the largest score
 How sure are you, 0 to 100? 95
 Right. Every check passes.
 
-Shares do not change when all scores move by the same amount. Taking the largest
-score off makes the largest exponent 0, so nothing overflows and at least one
-term is 1. Terms far below become 0, which is right to machine precision.
-Libraries go one step further and stay in log space for the loss.
+Adding a number to all scores adds it to the result. So take the largest score
+off, sum up, and add it again at the end: the largest exponent is 0, nothing
+overflows and the sum is at least 1. Every loss in a language model is computed
+like this, in log space.
 
 It comes back in 5 days, on 04 January.
 ```
@@ -549,30 +551,32 @@ It comes back in 5 days, on 04 January.
 $ the-tutor next
 Back for review: due today.
 
-10. Many jobs, few at a time
+10. Named jobs, few at a time
 
-Write `run_all(jobs, most)`. `jobs` is a list of functions without arguments,
-each returning a coroutine. Run them all with at most `most` running at any
-moment, and return their results in the order of `jobs`.
+Write `run_named(jobs, most)`. `jobs` is a dictionary from a name to a function
+without arguments that returns a coroutine. Run them all with at most `most`
+running at any moment, and return a dictionary from each name to its result, in
+the order of `jobs`.
 
 Your file: ~/.local/share/the-tutor/work/0010-few-at-a-time.py
 
 Open it with: edit    Run it with: try
 ```
 
-The learner edits the file. This time from memory.
+The learner edits the file.
 
 ```py
 import asyncio
 
-async def run_all(jobs, most):
+async def run_named(jobs, most):
     places = asyncio.Semaphore(most)
 
     async def run(job):
         async with places:
             return await job()
 
-    return await asyncio.gather(*(run(job) for job in jobs))
+    results = await asyncio.gather(*(run(job) for job in jobs.values()))
+    return dict(zip(jobs, results))
 ```
 ```
 $ the-tutor try
@@ -591,20 +595,20 @@ It comes back in 2 days, on 01 January.
 $ the-tutor next
 Back for review: due today.
 
-11. Two ways to make three functions
+11. Two ways to make two functions
 
 The same functions are made twice, once in a list and once in a generator. Then
 each is called.
 
-    in_list = [lambda: i for i in range(3)]
-    in_generator = (lambda: i for i in range(3))
-    print([f() for f in in_list], [f() for f in in_generator])
+    one_by_one = (lambda: step * 10 for step in (1, 2))
+    at_once = [lambda: step * 10 for step in (1, 2)]
+    print([f() for f in one_by_one], [f() for f in at_once])
 
 What does it print? Commit with: try
 ```
 ```
 $ the-tutor try
-It prints: [2, 2, 2] [2, 2, 2]
+It prints: [10, 20] [10, 20]
 Because: hm, was it the generator?
 How sure are you, 0 to 100? 40
 Wrong. That is not what it prints.
@@ -612,13 +616,13 @@ Try again, or ask for a hint.
 ```
 ```
 $ the-tutor try
-It prints: [2, 2, 2] [0, 1, 2]
+It prints: [10, 20] [20, 20]
 Because: names are looked up at the call; the generator waits
 How sure are you, 0 to 100? 95
 Right.
 
 A function looks its free names up when it is called, not when it is made. The
-list is finished before the first call, so all three see the last value. The
+list is finished before the first call, so all of them see the last value. The
 generator hands out one function at a time and waits, so each is called while
 the loop still stands at its own value.
 
@@ -636,15 +640,14 @@ Back for review: due 5 days ago.
 The same functions are made twice, once in a list and once in a generator. Then
 each is called.
 
-    in_list = [lambda: i for i in range(3)]
-    in_generator = (lambda: i for i in range(3))
-    print([f() for f in in_list], [f() for f in in_generator])
+    tags = [lambda: letter for letter in "xyz"]
+    print([tag() for tag in tags], [tag() for tag in (lambda: letter for letter in "xyz")])
 
 What does it print? Commit with: try
 ```
 ```
 $ the-tutor try
-It prints: [2, 2, 2] [0, 1, 2]
+It prints: ['z', 'z', 'z'] ['x', 'y', 'z']
 Because: names are looked up at the call; the generator waits
 How sure are you, 0 to 100? 95
 Right.
@@ -691,34 +694,34 @@ It comes back in 21 days, on 26 January.
 $ the-tutor next
 Back for review: due 4 days ago.
 
-14. Memory for one long conversation
+14. How long a conversation fits
 
-A model with 32 layers uses grouped-query attention: 32 query heads, 8 key-value
-heads, 128 numbers per head, 2 bytes per number. How many GiB does its cache
-take for 8,192 tokens?
+The cache of a model may take 4 GiB. It has 32 layers and uses grouped-query
+attention: 32 query heads, 8 key-value heads, 128 numbers per head, 2 bytes per
+number. How many tokens fit?
 
     layers, query_heads, key_value_heads, head_size = 32, 32, 8, 128
-    tokens, bytes_per_number = 8192, 2
+    room, bytes_per_number = 4 * 2**30, 2
 
-    cache = 0
+    per_token = 0
     for layer in range(layers):
         for tensor in ("keys", "values"):
-            cache += tokens * key_value_heads * head_size * bytes_per_number
-    print(cache / 2**30)
+            per_token += key_value_heads * head_size * bytes_per_number
+    print(room // per_token)
 
 What does it print? Commit with: try
 ```
 ```
 $ the-tutor try
-It prints: 1.0
-Because: keys and values, eight shared heads
+It prints: 32768
+Because: 128 KiB for each token
 How sure are you, 0 to 100? 95
 Right.
 
 The cache holds keys and values, never queries: 2 x 32 layers x 8 heads x 128 x
-8,192 tokens x 2 bytes = 1 GiB. The number of query heads does not matter, which
-is the whole point of grouping. Doubling the context doubles this for every
-conversation held at once.
+2 bytes = 128 KiB for each token, and 4 GiB hold 32,768 of these. The number of
+query heads does not matter, which is the whole point of grouping. This is the
+sum to do before promising a context length.
 
 It comes back in 10 days, on 15 January.
 ```

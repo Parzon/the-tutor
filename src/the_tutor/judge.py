@@ -11,7 +11,7 @@ from the_tutor.rules import plain
 from the_tutor.sandbox import Ran, SandboxError
 
 MOST_LINES = 40
-NOT_THIS = r"\b(?:not(?! chang| associat)|never|rather than|instead of)\b.*?(?=[,.;]|\bbut\b|$)"
+NOT_THIS = r"\b(?:not(?! chang| associat| at all| a bug| real| worse)|never|rather than|instead of)\b.*?(?=[,.;]|\bbut\b|$)"
 Run = Callable[[Mapping[str, str], str], Ran]
 
 

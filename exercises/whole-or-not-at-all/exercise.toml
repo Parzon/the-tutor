@@ -24,4 +24,4 @@ nudge = "The old file survived, but the folder is not clean. Which lines of your
 title = "Bytes that are never half stored"
 task = "Write `store(chunks, path)`: write the bytes of all `chunks` to the file and return how many there were. A reader must see the old file or the whole new one, never something between, even when `chunks` raises half-way or the power goes. After an error the old file is still there and nothing else is left in the folder."
 question = "Between the first and the last chunk, what does somebody see who opens the file by its name?"
-say = [["`parts`", "`chunks`"], ["the new text", "the new contents"]]
+say = [["`parts`", "`chunks`"], ["the new text", "the new data"]]

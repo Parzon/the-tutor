@@ -24,4 +24,4 @@ nudge = "One judge used a label the other never did. What is the share of a labe
 title = "Two annotators, better than luck?"
 task = "Two people labelled the same examples. Write `above_luck(pairs)` for a list of pairs of labels, one from each person: (agreement - chance) / (1 - chance). `agreement` is the share of pairs with equal labels, `chance` the share that two people with these habits would reach by luck. When chance is 1, return 0.0: such pairs prove nothing."
 question = "If one person calls 90% of all examples good without reading them, how often does that agree with another who also calls 90% good?"
-say = [["judges", "people"], ["judge", "person"]]
+say = [["a judge must be tested on a balanced set, or with kappa and not with plain agreement", "papers about annotated data report kappa and not plain agreement"], ["judges", "people"], ["judge", "person"]]
