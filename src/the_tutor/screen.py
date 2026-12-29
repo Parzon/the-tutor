@@ -20,7 +20,7 @@ def fit(text: str, width: int) -> str:
     return "\n".join(
         line
         if len(line) <= width or line.startswith(" ")
-        else textwrap.fill(line, width, break_long_words=False)
+        else textwrap.fill(line, width, break_long_words=False, break_on_hyphens=False)
         for line in text.splitlines()
     )
 

@@ -62,7 +62,7 @@ No part runs all the time, and nothing polls the model.
 ```mermaid
 flowchart TB
   main["__main__"] --> agent & screen & lesson & sandbox & model
-  agent --> speech & lesson
+  agent --> speech & screen
   screen --> lesson
   lesson --> record & judge & ladder & wording
   record --> schedule & rules
