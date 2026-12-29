@@ -40,7 +40,7 @@ cache_dir = "/dev/null"
 line-length = 110
 target-version = "py312"
 cache-dir = "/tmp/ruff-cache"
-extend-exclude = ["exercises"]  # half of them are wrong on purpose; tests/test_catalogue.py checks them
+extend-exclude = ["exercises", "docs/transcript.md"]  # half of them are wrong on purpose; tests/test_catalogue.py checks them
 
 [tool.ruff.lint]
 # F, E: errors. I: import order. N: names. B: likely bugs. UP: current syntax. C90, PLR: size and complexity.

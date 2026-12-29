@@ -41,11 +41,11 @@ The whole play, eight pretended days with a kill in the middle: [docs/transcript
 
 **In it:** 30 exercises on Python and AI engineering, each judged by a run; 91 exercises from Rustlings (imported, see below); 20 spoken questions.
 
-**The rules,** enforced by code and again by the database, never by a prompt:
+**The rules,** enforced by code, never by a prompt; the database refuses a hint without a try and a rung out of order once more:
 1. No hint before a try with a stated sureness. The same answer in other words is no new try.
 2. Four rungs, one for each new try: a question, a pointer to the source, a similar solved example, the answer.
 3. The tutor never writes into your file.
-4. Only the first try without help counts as remembered. That decides when FSRS-6 brings the exercise back.
+4. Only work without a hint counts as remembered. That decides when FSRS-6 brings the exercise back.
 
 ## Run it
 
