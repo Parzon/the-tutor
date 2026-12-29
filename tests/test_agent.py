@@ -1,6 +1,7 @@
 import io
 import json
 from datetime import UTC
+from pathlib import Path
 
 import pytest
 from conftest import EXERCISES
@@ -11,6 +12,7 @@ from the_tutor.judge import told
 from the_tutor.lesson import Lesson
 from the_tutor.rules import RefusedError
 
+ANSWERS = Path(__file__).with_name("spoken_answers.json")
 SPOKEN = load_spoken(EXERCISES / "spoken.toml")
 SAID = {  # name: (said and right, said and wrong)
     "name-lookup": ("When it's called, not when it's defined.", "At the moment it is defined."),
@@ -124,7 +126,7 @@ def test_a_spoken_review(say, clock):
     assert "When does it look up" in say("Quiz me.")
     assert "Try first" in say("give me a hint")
     assert "guess" in say("I don't know")
-    assert "not counted" in say("something with bananas")
+    assert "did not count" in say("something with bananas")
     assert say("when it is defined") == agent.HOW_SURE
     assert "No. You were 90 percent sure. It goes to the Museum." in say("ninety")
     assert "loop" in say("hint")
@@ -164,10 +166,30 @@ def test_the_answer_only_on_the_last_rung(say):
 def test_a_draft_survives_the_end_of_the_program_and_a_better_answer_replaces_it(say, record):
     say("quiz me")
     say("when it is defined")
-    assert record.draft(1) == "when it is defined"
+    assert record.draft(1) == ("when it is defined", False)
     assert say("no, when it is called") == agent.HOW_SURE
     assert say("very sure").startswith("Right.")
-    assert record.draft(1) == ""
+    assert record.draft(1) == ("", False)
+
+
+def test_an_answer_nobody_thought_of_can_be_made_to_count(say):
+    say("quiz me")
+    assert "count it" in say("it depends on the garbage collector, eighty percent sure")
+    assert say.lesson.current().episode.tries == ()
+    assert say("Count it.") == agent.HOW_SURE
+    assert "No. You were 80 percent sure." in say("eighty")
+    assert "loop" in say("give me a hint")
+
+
+@pytest.mark.parametrize("part", ["used", "fresh"])
+def test_no_way_to_answer_is_judged_wrongly(part):
+    """Asking again is allowed; a wrong verdict is not."""
+    answers = json.loads(ANSWERS.read_text())[part]
+    told_so = [
+        (told(SPOKEN[name], said), bool(right)) for name, ways in answers.items() for said, right in ways
+    ]
+    assert [verdict for verdict, right in told_so if verdict not in (right, None)] == []
+    assert sum(1 for verdict, _ in told_so if verdict is None) <= {"used": 1, "fresh": 13}[part]
 
 
 def test_nonsense_is_an_error_and_silence_repeats_the_question(say):

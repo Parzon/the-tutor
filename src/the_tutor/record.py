@@ -58,7 +58,8 @@ CREATE TABLE hints (
 ) STRICT;
 CREATE TABLE drafts (
     episode INTEGER PRIMARY KEY REFERENCES episodes (number),
-    answer TEXT NOT NULL
+    answer TEXT NOT NULL,
+    counts INTEGER NOT NULL CHECK (counts IN (0, 1))
 ) STRICT;
 CREATE TRIGGER rungs_in_order BEFORE INSERT ON hints
 WHEN NEW.rung <> 1 + (SELECT count(*) FROM hints WHERE episode = NEW.episode)
@@ -173,19 +174,20 @@ class Record:
             )
             self._db.execute("DELETE FROM drafts WHERE episode = ?", (episode,))
 
-    def keep_draft(self, episode: int, answer: str) -> None:
-        """Keep an answer that still lacks how sure the learner is. A newer one replaces it; a try ends it."""
+    def keep_draft(self, episode: int, answer: str, *, counts: bool) -> None:
+        """Keep an answer that is no try yet. `counts` says that it shall be judged as it is, also when it is unclear."""
         with self._change():
             self._check_open(episode)
             self._db.execute(
-                "INSERT INTO drafts VALUES (?, ?) ON CONFLICT (episode) DO UPDATE SET answer = excluded.answer",
-                (episode, answer),
+                "INSERT INTO drafts VALUES (?, ?, ?) ON CONFLICT (episode)"
+                " DO UPDATE SET answer = excluded.answer, counts = excluded.counts",
+                (episode, answer, counts),
             )
 
-    def draft(self, episode: int) -> str:
-        """The kept answer, or ""."""
-        row = self._db.execute("SELECT answer FROM drafts WHERE episode = ?", (episode,)).fetchone()
-        return "" if row is None else str(row["answer"])
+    def draft(self, episode: int) -> tuple[str, bool]:
+        """The kept answer and whether it counts as it is; ("", False) when there is none."""
+        row = self._db.execute("SELECT * FROM drafts WHERE episode = ?", (episode,)).fetchone()
+        return ("", False) if row is None else (row["answer"], bool(row["counts"]))
 
     def judge_try(self, episode: int, judged: Try, now: datetime, *, grade: int | None = None) -> None:
         """Keep the verdict; a right try closes the episode with `grade`. A verdict is never changed."""

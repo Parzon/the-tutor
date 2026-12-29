@@ -9,7 +9,7 @@ from typing import TextIO
 
 from the_tutor import screen, speech
 from the_tutor.judge import told
-from the_tutor.lesson import Lesson, Sitting
+from the_tutor.lesson import UNCLEAR, Lesson, Sitting
 from the_tutor.record import reviews
 from the_tutor.rules import RefusedError, is_exhibit
 from the_tutor.schedule import due, memories
@@ -63,6 +63,8 @@ def _with_question(wish: str | None, said: str, sitting: Sitting, lesson: Lesson
         lesson.skip()
         after, shown = _ask_next(lesson)
         return f"Put away. {after}", shown
+    if wish == "count":
+        return _count_it(sitting, lesson)
     if wish in ("begin", "repeat") or not said:
         return _question(sitting)
     return _take(said, sitting, lesson)
@@ -90,31 +92,44 @@ def _hint(lesson: Lesson) -> tuple[str, str]:
 
 
 def _take(said: str, sitting: Sitting, lesson: Lesson) -> tuple[str, str]:
-    """An answer, how sure the learner is, or both at once."""
+    """An answer, how sure the learner is, or both at once. What is not complete yet is kept as a draft."""
     exercise, number = sitting.exercise, sitting.episode.number
-    draft = lesson.record.draft(number)
+    draft, counts = lesson.record.draft(number)
     if speech.does_not_know(said):
         raise RefusedError(
             "Then guess, and say that you are not sure. A guess counts, and after it I can give a hint."
         )
     sure, words = speech.sureness(said, was_asked=bool(draft))
-    if not words and not draft:
-        return "And what is your answer?", ""
-    if words and told(exercise, words) is None and not (draft and sure is not None):
-        raise RefusedError(
-            "I could not tell whether that is right. Say it in other words. It was not counted."
-        )
-    if words and told(exercise, words) is None:
+    if words and draft and sure is not None and told(exercise, words) is None:
         words = ""  # beside an answer that waits, only the sureness was new
-    if sure is None:
-        lesson.record.keep_draft(number, words)
-        return HOW_SURE, ""
-    after = lesson.attempt(words or draft, sure, "")
-    if after.episode.closed_at is None:
-        museum = " It goes to the Museum." if is_exhibit(after.episode.tries[-1]) else ""
-        return f"No. You were {sure} percent sure.{museum} Do you want to try again, or a hint?", ""
+    if words:
+        draft, counts = words, False
+        lesson.record.keep_draft(number, draft, counts=counts)
+    if not draft:
+        return "And what is your answer?", ""
+    if told(exercise, draft) is None and not counts:
+        raise RefusedError(UNCLEAR)
+    return (
+        (HOW_SURE, "") if sure is None else _judged(lesson.attempt(draft, sure, "", as_it_is=counts), lesson)
+    )
+
+
+def _count_it(sitting: Sitting, lesson: Lesson) -> tuple[str, str]:
+    """The learner stands by an answer that could not be told right or wrong."""
+    draft, _ = lesson.record.draft(sitting.episode.number)
+    if not draft:
+        return "And what is your answer?", ""
+    lesson.record.keep_draft(sitting.episode.number, draft, counts=True)
+    return HOW_SURE, ""
+
+
+def _judged(after: Sitting, lesson: Lesson) -> tuple[str, str]:
+    last = after.episode.tries[-1]
+    if not last.right:
+        museum = " It goes to the Museum." if is_exhibit(last) else ""
+        return f"No. You were {last.sure} percent sure.{museum} Do you want to try again, or a hint?", ""
     following, shown = _ask_next(lesson)
-    return f"Right. {exercise.why} {following}", shown
+    return f"Right. {after.exercise.why} {following}", shown
 
 
 def _return_day(after: Sitting, lesson: Lesson) -> str:

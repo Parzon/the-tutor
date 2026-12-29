@@ -66,6 +66,7 @@ COMMANDS = {
     "skip": rf"{POLITE}(?:skip|pass|next question|put it away)(?: (?:it|this|this one|this question|that|that one))?(?: please)?",
     "repeat": rf"{POLITE}(?:repeat|again|yes|try again|yes,? (?:try )?again|say (?:it|that) again|what was the question|repeat (?:it|that|the question))(?: please)?",
     "stop": rf"{POLITE}(?:stop|enough|that's enough|that's all|i'm done|quit|enough for (?:today|now)|stop the (?:review|quiz))(?: please)?",
+    "count": rf"{POLITE}(?:count (?:it|that)|that(?:'s| is) my (?:final )?answer|final answer)(?: please| anyway)?",
     "due": r".*\b(?:due|to review|waiting for me)\b.*",
     "begin": rf"{POLITE}(?:quiz|test|ask|tutor) me.*|.*\b(?:start|begin|do|continue)\b.*\b(?:review|reviews|quiz|questions?|tutor)\b.*|(?:next|the )?(?:review|quiz|tutor)",
 }

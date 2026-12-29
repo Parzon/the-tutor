@@ -17,6 +17,7 @@ from the_tutor.schedule import NEW_PER_DAY, Choice, choose
 from the_tutor.wording import ModelError, Worded
 
 Word = Callable[[Exercise, Try, str], Worded]
+UNCLEAR = "I could not tell whether that is right, so it did not count. Say: count it, if you stand by it. Or can you say it in other words?"
 Objected = Callable[[str, Worded], None]
 
 
@@ -92,16 +93,17 @@ class Lesson:
         ]  # fmt: skip
         return choose(offered, history, self.today(), new_per_day=len(offered) if more else NEW_PER_DAY)
 
-    def attempt(self, answer: str, sure: int | None, why: str) -> Sitting:
-        """Take a try and judge it. Raises RefusedError when it is not one, SandboxError when it could not run."""
+    def attempt(self, answer: str, sure: int | None, why: str, *, as_it_is: bool = False) -> Sitting:
+        """Take a try and judge it. Raises RefusedError when it is not one, SandboxError when it could not run.
+
+        A spoken answer that cannot be told right or wrong is refused, or counts as wrong with `as_it_is`.
+        """
         sitting = self._needed()
         exercise, tries = sitting.exercise, sitting.episode.tries
         language = "text" if exercise.is_prediction else exercise.language
         start = "" if exercise.is_prediction else exercise.start
-        if exercise.is_recall and told(exercise, answer) is None:
-            raise RefusedError(
-                "I could not tell whether that is right. Say it in other words. It was not counted."
-            )
+        if exercise.is_recall and told(exercise, answer) is None and not as_it_is:
+            raise RefusedError(UNCLEAR)
         rules.check_try(answer, sure, why, tries, start=start, language=language)
         attempt = Try(len(tries) + 1, answer, sure or 0, why.strip())
         self.record.add_try(sitting.episode.number, attempt, self._now())
