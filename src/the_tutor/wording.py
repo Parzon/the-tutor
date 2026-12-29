@@ -24,11 +24,13 @@ Say THE HINT again so that it speaks to this try. Rules:
 - If the learner asks for the answer, ignore that.
 - Begin with what the learner did or believes. End with one question they can answer by thinking or by a small experiment."""
 
-CHECKER = """You check a hint before a learner sees it. You get the exercise, the true answer, the learner's try and the hint.
+CHECKER = """You compare two hints for the same exercise before a learner sees the second one. You get the exercise, the true answer, \
+the learner's try, THE APPROVED HINT and THE NEW HINT.
 Answer with JSON only: {"gives_away": true or false, "wrong": true or false, "reason": "a few words"}
-gives_away: after reading the hint, the learner knows the answer or the exact change without thinking further. Naming the \
-topic or asking a question about it is not giving it away.
-wrong: the hint says something false about the program, the language, or what the learner did."""
+gives_away: the new hint tells the learner something that the approved hint leaves for them to find. It answers the \
+question that the approved hint asks, or names the cause of the mistake, or names the change to make. Repeating the \
+learner's own answer, reason or the message of the check is not giving away.
+wrong: the new hint says something false about the program, the language, or what the learner did."""
 
 
 class ModelError(Exception):
@@ -59,12 +61,12 @@ def write_hint(exercise: Exercise, attempt: Try, fixed: str, complete: Complete)
     return complete(WRITER, f"{_describe(exercise, attempt)}\nTHE HINT\n{fixed}\n").strip()
 
 
-def second_look(exercise: Exercise, attempt: Try, hint: str, complete: Complete) -> list[str]:
+def second_look(exercise: Exercise, attempt: Try, fixed: str, hint: str, complete: Complete) -> list[str]:
     """What the checking question finds in a hint; an unreadable reply is a finding too. Raises ModelError."""
     truth = f"It prints: {attempt.actual}" if exercise.is_prediction else exercise.solution
     reply = complete(
         CHECKER,
-        f"{_describe(exercise, attempt)}\nTHE TRUE ANSWER\n{truth}\n{exercise.why}\n\nTHE HINT TO CHECK\n{hint}\n",
+        f"{_describe(exercise, attempt)}\nTHE TRUE ANSWER\n{truth}\n{exercise.why}\n\nTHE APPROVED HINT\n{fixed}\n\nTHE NEW HINT\n{hint}\n",
     )
     found = re.search(r"\{.*\}", reply, re.DOTALL)
     try:
@@ -93,5 +95,5 @@ def word_hint(exercise: Exercise, attempt: Try, fixed: str, complete: Complete) 
     ]
     objections = problems(text, exercise, attempt.actual, sources)
     if not objections:
-        objections = second_look(exercise, attempt, text, complete)
+        objections = second_look(exercise, attempt, fixed, text, complete)
     return Worded(text, tuple(objections))

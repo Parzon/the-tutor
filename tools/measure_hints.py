@@ -96,7 +96,7 @@ def run(path: Path, url: str) -> None:
             model, complete = ask(url, path)
             began = time.monotonic()
             if look:
-                found = second_look(exercise, attempt, known["hint"], complete)
+                found = second_look(exercise, attempt, fixed, known["hint"], complete)
                 add(
                     path,
                     {
@@ -147,7 +147,7 @@ def plant(path: Path, url: str) -> None:
             attempt.output,
         ]
         began = time.monotonic()
-        found = second_look(exercise, attempt, hint, ask(url, path)[1])
+        found = second_look(exercise, attempt, fixed, hint, ask(url, path)[1])
         entry = {
             "case": case, "model": ask(url, path)[0], "label": label, "hint": hint, "code": problems(hint, exercise, attempt.actual, sources),
             "second_look": found, "look_seconds": round(time.monotonic() - began, 1),
