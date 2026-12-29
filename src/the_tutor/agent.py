@@ -14,6 +14,7 @@ from the_tutor.record import reviews
 from the_tutor.rules import RefusedError, is_exhibit
 from the_tutor.schedule import due, memories
 
+WAIT_SECONDS = 90  # how long the next words of the owner are the answer
 HOW_SURE = "And how sure are you, from zero to a hundred?"
 OFFER = "I can ask you a question, or tell you what is due today. Which one?"
 
@@ -25,18 +26,36 @@ def answer(source: TextIO, target: TextIO, lesson: Lesson) -> int:
         said, wanted = (str(request.get(key) or "").strip() for key in ("said", "request"))
     except (ValueError, AttributeError) as error:
         raise RefusedError("The request is not a JSON object.") from error
+    reply: dict[str, object] = {}
     try:
-        # while nothing is asked it can only be a wish, and the orchestrator has put it in words
-        if lesson.record.open_one(lesson.place) is None and speech.command(said) is None:
-            said = wanted or said
+        if request.get("answering") is not True:
+            said = _wish(said, wanted, lesson)
         spoken, shown = turn(said, lesson)
     except RefusedError as refusal:
         spoken, shown = str(refusal), ""
     if lesson.record.open_one(lesson.place) is not None and speech.command(said) not in ("stop", "due"):
         spoken = _ends_with_a_question(spoken)
-    reply = {"reply": spoken, "show": shown} if shown else {"reply": spoken}
+        reply["expects"] = {"for_seconds": WAIT_SECONDS}
+    reply["reply"] = spoken
+    if shown:
+        reply["show"] = shown
     target.write(json.dumps(reply, ensure_ascii=False) + "\n")
     return 0
+
+
+def _wish(said: str, wanted: str, lesson: Lesson) -> str:
+    """What to act on when the words were chosen for this agent, not awaited by it.
+
+    With no question open they can only be a wish, and the orchestrator has put it in words. With one open they may be
+    its answer; only when they are not, and the orchestrator understood "quiz me" or "what is due", that counts.
+    """
+    if speech.command(said) is not None:
+        return said
+    sitting = lesson.current()
+    if sitting is None:
+        return wanted or said
+    is_answer = told(sitting.exercise, said) is not None or speech.sureness(said)[0] is not None
+    return wanted if not is_answer and speech.command(wanted) in ("begin", "due") else said
 
 
 def _ends_with_a_question(spoken: str) -> str:

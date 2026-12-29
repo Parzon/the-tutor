@@ -16,3 +16,19 @@ nudge = "You took over the 95%. That number starts from the bad requests. From w
 when = "0.5"
 belief = "Hits and false alarms are about equal in number."
 nudge = "You see it as even. How many good requests are there for each bad one?"
+
+[[form]]
+when = ["0.99", "0.5"]
+title = "A leak detector that is right 99% of the time"
+task = "A detector finds 99% of leaked keys in code and stays silent for 99% of clean files. One file in a thousand has a leak. Of the files it reports, what share really has a leak? Two decimals."
+question = "Of the reported files, how many come from the few with a leak and how many from the many clean ones?"
+why = "Of 100,000 files 100 have a leak and 99 of them are reported. Of the 99,900 clean ones 1% are reported too, which is 999. So 99 of 1,098 reports are real: 9%. For a rare event the false alarm rate matters far more than the hit rate, and accuracy hides this."
+say = [["a bad request", "a leak"], ["a blocked request is bad", "a report is real"], ["the bad requests", "the files with a leak"], ["the 95%", "the 99%"], ["good requests are there for each bad one", "clean files are there for each one with a leak"]]
+giveaways = ['0\.09', '\b9 ?%', '\b999\b', '1,?098']
+[[form]]
+when = ["0.1", "1.0"]
+title = "How many good ones are hit"
+task = "A filter catches 90% of bad requests and lets 90% of good ones pass. Five requests in a hundred are bad. For each bad request it blocks, how many good ones does it block? One decimal."
+why = "Of 10,000 requests 500 are bad and 450 of them are blocked. Of the 9,500 good ones 10% are blocked too, which is 950. So 2.1 good requests are blocked for each bad one. The rarer the bad ones, the worse this gets, with the very same filter."
+say = [["How often the filter catches a bad request is also how often a blocked request is bad.", "The rates of the filter can be compared directly."], ["You took over the 95%. That number starts from the bad requests. From which group does the question start?", "You compared the two rates, 10 with 90. Each is a share of its own group. How large are the two groups?"]]
+giveaways = ['\b2\.1\b', '\b950\b', '\b450\b']

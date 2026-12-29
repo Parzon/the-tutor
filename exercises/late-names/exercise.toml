@@ -16,3 +16,11 @@ nudge = "You treat both lines alike. How many steps has the loop of the generato
 when = "[0,1,2][0,1,2]"
 belief = "A function remembers the value its names had when it was made."
 nudge = "You expect each function to have kept a value. What exactly is stored inside a lambda: a value, or a name to look up?"
+
+[[form]]
+when = ["[20,20][20,20]", "[10,20][10,20]"]
+say = [["three functions", "two functions"], ["all three", "all of them"]]
+giveaways = ['\[10, ?20\]', '\[20, ?20\]', '(both|all) (functions )?(return|give|see) (the last|20)']
+[[form]]
+when = ["['z','z','z']['z','z','z']", "['x','y','z']['x','y','z']"]
+giveaways = ["'z', ?'z'", "'x', ?'y'", 'all (three )?(tags |functions )?(return|give|see) z']

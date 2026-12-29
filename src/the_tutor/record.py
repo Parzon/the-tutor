@@ -19,12 +19,13 @@ from the_tutor.schedule import Review
 OUTCOMES = ("solved", "shown", "skipped")
 BUSY_SECONDS = 15.0
 COPIES_KEPT = 7
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 SCHEMA = """
 CREATE TABLE episodes (
     number INTEGER PRIMARY KEY,
     exercise TEXT NOT NULL,
     place TEXT NOT NULL CHECK (place IN ('desk', 'voice')),
+    form INTEGER NOT NULL DEFAULT 1 CHECK (form >= 1),
     opened_at TEXT NOT NULL,
     closed_at TEXT,
     outcome TEXT CHECK (outcome IN ('solved', 'shown', 'skipped')),
@@ -67,6 +68,11 @@ BEGIN SELECT RAISE(ABORT, 'a rung was skipped'); END;
 """
 
 
+UPGRADES = {  # from this version to the next
+    1: "ALTER TABLE episodes ADD COLUMN form INTEGER NOT NULL DEFAULT 1 CHECK (form >= 1)",
+}
+
+
 class RecordError(Exception):
     """The record cannot be used, or another window changed it first. str() says what to do."""
 
@@ -77,6 +83,7 @@ class Episode:
 
     number: int
     exercise: str
+    form: int
     opened_at: datetime
     closed_at: datetime | None
     outcome: str | None
@@ -123,7 +130,12 @@ class Record:
             version = self._db.execute("PRAGMA user_version").fetchone()[0]
             if version == 0:
                 self._create()
-            elif version != SCHEMA_VERSION:
+                version = SCHEMA_VERSION
+            while version in UPGRADES:
+                self._db.execute(UPGRADES[version])
+                version += 1
+                self._db.execute(f"PRAGMA user_version = {version}")
+            if version != SCHEMA_VERSION:
                 raise RecordError(f"{self.path} has version {version}; this program knows {SCHEMA_VERSION}.")
 
     def _create(self) -> None:
@@ -155,12 +167,12 @@ class Record:
         """Close the file. Calling it twice is fine."""
         self._db.close()
 
-    def open_episode(self, exercise: str, now: datetime, place: str = "desk") -> Episode:
-        """Begin an exercise. Raises RecordError when another one is still open at this place."""
+    def open_episode(self, exercise: str, now: datetime, place: str = "desk", form: int = 1) -> Episode:
+        """Begin an exercise in one of its forms. Raises RecordError when another one is still open at this place."""
         with self._change():
             done = self._db.execute(
-                "INSERT INTO episodes (exercise, place, opened_at) VALUES (?, ?, ?)",
-                (exercise, place, _to_text(now)),
+                "INSERT INTO episodes (exercise, place, form, opened_at) VALUES (?, ?, ?, ?)",
+                (exercise, place, form, _to_text(now)),
             )
         return self.episode(int(done.lastrowid or 0))
 
@@ -255,6 +267,7 @@ class Record:
         return Episode(
             number=row["number"],
             exercise=row["exercise"],
+            form=row["form"],
             opened_at=datetime.fromisoformat(row["opened_at"]),
             closed_at=datetime.fromisoformat(row["closed_at"]) if row["closed_at"] else None,
             outcome=row["outcome"],

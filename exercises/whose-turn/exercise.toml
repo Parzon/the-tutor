@@ -15,4 +15,15 @@ nudge = "In your order one class is never asked. Would a mixin like that ever be
 [[mistake]]
 when = "Child Left Base Right Base"
 belief = "Each branch is walked to the top, one after the other."
-nudge = "In your order one class speaks twice. Python lists every class once. Which rule keeps the shared parent from coming too early?"
+nudge = "In your order one class speaks more than once. Python lists every class once. Which rule keeps the shared parent from coming too early?"
+
+[[form]]
+when = ["Player Video Engine", "Player Video Engine Audio Engine"]
+say = [["Left", "Video"], ["Child", "Player"], ["Right", "Audio"], ["Base", "Engine"]]
+giveaways = ['video,? (then )?audio', 'player video audio', 'video (calls|passes to|goes to|hands to) audio']
+[[form]]
+when = ["All C Root", "All C Root A Root B Root"]
+title = "A family of five classes"
+why = "super() means 'the next one in the resolution order of this object', not 'my parent'. For All that order is All, C, A, B, Root, as the class statement lists them. So C passes the call to A, a class it has never heard of, and Root is reached once."
+say = [["In your order one class is never asked", "In your order some classes are never asked"], ["Left", "C"]]
+giveaways = ['\bC,? (then )?A\b', 'All C A', '\bC (calls|passes to|goes to|hands to) A\b']

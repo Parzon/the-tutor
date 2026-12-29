@@ -147,6 +147,34 @@ def test_a_command_in_other_words_comes_through_the_request(say):
     assert "When does it look up" in out.getvalue()
 
 
+def test_a_question_that_waits_says_so(say):
+    def reply(said, **more):
+        out = io.StringIO()
+        agent.answer(io.StringIO(json.dumps({"said": said, **more})), out, say.lesson)
+        return json.loads(out.getvalue())
+
+    assert "expects" not in reply("hello")
+    assert reply("quiz me")["expects"] == {"for_seconds": agent.WAIT_SECONDS}
+    assert reply("hint", answering=True)["expects"]
+    assert reply("bananas", answering=True)["expects"]
+    assert "expects" not in reply("what is due", answering=True)
+    assert reply("when it is made, seventy percent sure", answering=True)["expects"]
+    assert reply("when it is called, seventy percent sure", answering=True)["expects"]  # the next question
+    assert "expects" not in reply("enough", answering=True)
+
+
+def test_an_awaited_answer_is_never_taken_for_a_wish(say):
+    def reply(said, request, **more):
+        out = io.StringIO()
+        agent.answer(io.StringIO(json.dumps({"said": said, "request": request, **more})), out, say.lesson)
+        return json.loads(out.getvalue())["reply"]
+
+    reply("quiz me", "")
+    assert "did not count" in reply("the garbage collector", "Quiz me", answering=True)
+    assert "When does it look up" in reply("I would like some practice", "Quiz me")
+    assert reply("when it is made", "Quiz me") == agent.HOW_SURE
+
+
 def test_the_voice_and_the_desk_do_not_disturb_each_other(say, record, catalogue, clock):
     say("quiz me")
     desk = Lesson(record, {**catalogue, **SPOKEN}, run=None, now=clock, zone=UTC)

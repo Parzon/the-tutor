@@ -1,5 +1,7 @@
 # Questions for the voice. Each has an answer that a few words decide: `right` must match and `wrong` must not.
 # An answer that fits neither, or both, is asked for again and not counted. `task` is what is asked.
+# `again` is the same idea asked the other way round; it takes turns with the first question. Its hints and `why` are
+# those of the first unless it has its own.
 
 [name-lookup]
 title = "When a function looks up a name"
@@ -13,6 +15,13 @@ wrong = '(defin|creat|made|written|declar|compil|early)'
 answer = "When it is called, not when it is made."
 why = "That is why functions made in a loop all see the last value of the loop variable."
 
+[name-lookup.again]
+task = "You make three functions in a loop, and each returns the loop variable. After the loop you call the first one. Which value of the variable does it return?"
+right = '\b(last|final|latest|end)\b'
+wrong = '\b(first|own|initial|zero|error)\b'
+question = "When does a function look up the name, and where has the loop got to by then?"
+answer = "The last one. All three do."
+
 [cache-contents]
 title = "What the cache of a language model holds"
 task = "Which two tensors does a language model keep for each earlier token, so that it need not compute them again?"
@@ -24,6 +33,12 @@ right = '\bkeys?\b.*\bvalues?\b|\bvalues?\b.*\bkeys?\b|\bk and v\b|\bk ?v\b'
 wrong = '\bquer(y|ies)\b|attention (weights|scores)|\b(just|only) (the )?(keys|values)\b(?!.*\b(and|or)\b)'
 answer = "The keys and the values. The query belongs to the new token only."
 why = "Its size grows with the length of the text, the number of layers and the number of key and value heads."
+
+[cache-contents.again]
+task = "Attention works with queries, keys and values. Which of the three is not kept in the cache of a language model?"
+right = '\bquer(y|ies)\b|\bq\b'
+wrong = '\bkeys?\b|\bvalues?\b'
+answer = "The query. It belongs to the new token only."
 
 [prompt-order]
 title = "Where changing words belong in a prompt"
@@ -37,6 +52,12 @@ wrong = '\b(start|beginning|front|first|top|middle)\b'
 answer = "At the end."
 why = "Only an unchanged beginning can be reused, because every token depends on all the ones before it."
 
+[prompt-order.again]
+task = "Somebody puts the current time in front of a long system prompt. How much of the prompt can the server reuse for the next request?"
+right = '\b(nothing|none|zero|no part|not any)\b'
+wrong = '(?<!at )\ball\b|\b(everything|most|half|the system prompt|the rest)\b'
+answer = "Nothing. The change comes before everything else."
+
 [retry-what]
 title = "What makes a retry safe"
 task = "You want to send a request again because no answer came. What property must the operation have so that doing it twice does no harm?"
@@ -48,6 +69,14 @@ right = 'idempoten|item ?potent|same (effect|result|state|outcome)'
 wrong = '\b(atomic|fast|asynchronous|stateless|transaction\w*)\b'
 answer = "It must be idempotent: doing it again has the same effect as doing it once."
 why = "A key for each message, and a database that refuses the second one, give you this."
+
+[retry-what.again]
+task = "A payment request got no answer, and your program sends it once more. What should every such request carry so that the server can recognise the second one?"
+right = '\b(key|i\.? ?d\b|ids|identifier|identity|token|unique)'
+wrong = '\b(time ?stamp|password|signature|amount|check ?sum)\b'
+question = "How can the server tell a second try from a second order over the same amount?"
+example = "A cloakroom gives you a number. Come back twice with the same number, and there is still only one coat."
+answer = "A key of its own, an idempotency key, that stays the same for the second try."
 
 [base-rate]
 title = "A good filter for a rare thing"
@@ -61,6 +90,14 @@ wrong = '\b(mostly|most|majority|mainly)\b.{0,25}\b(bad|harmful|malicious)\b|^(t
 answer = "Most of them are good. About one blocked request in six is really bad."
 why = "There are so many more good requests that five percent of them outnumber the bad ones."
 
+[base-rate.again]
+task = "A test for a very rare fault raises an alarm. The test is right ninety-five percent of the time. Is this alarm more likely real or false?"
+right = '\b(false|not real|wrong|mistake)\b'
+wrong = '\b(?<!not )(real|true|genuine)\b'
+question = "Of ten thousand parts a few are faulty. How many sound ones are there, and how many of those raise an alarm by mistake?"
+why = "There are so many more sound parts that five percent of them outnumber the faults."
+answer = "False. The many sound cases give more false alarms than the few faults give real ones."
+
 [lora-merge]
 title = "Serving an adapter for free"
 task = "A LoRA adapter has been trained. What can you do with it so that serving costs no more than the original model?"
@@ -72,6 +109,15 @@ right = '\b(merg|fold|fus|combin|bak|(add|sum)(ed|ing)?\b.{0,40}\b(to|into|in|ba
 wrong = '\b(quanti|prun|distil|cach|remov|unload|drop|delet)'
 answer = "Merge it: add the product of its two matrices, with its scale, to the frozen weights."
 why = "Everything in it is linear, so the merged matrix is the same function."
+
+[lora-merge.again]
+task = "Somebody merged an adapter into the weights and the model behaves differently from before. They added B times A to the frozen weights. What did they most likely forget?"
+right = '\b(scal|alpha|factor|rank|divid)'
+wrong = '\b(quanti|bias|tokeni|activation|learning rate|gradient)'
+question = "What stands in front of B times A in the formula of the paper?"
+example = "Somebody cooks a recipe for four with the amounts for one. Every ingredient is right, and the soup is thin."
+why = "The factor belongs to both forms: beside the layer, and merged into it."
+answer = "The scale: alpha divided by the rank."
 
 [loss-shift]
 title = "What a score predicts"
@@ -85,6 +131,13 @@ wrong = '\b(ten|tenth|10(th)?|nine|ninth|last|current|same)\b'
 answer = "The eleventh, the next one."
 why = "So the labels are shifted by one. Forget it, and the model learns to copy while the loss looks wonderful."
 
+[loss-shift.again]
+task = "You want to know how well a model predicted token eleven. After which token do you have to read off its scores?"
+right = '\b(ten|tenth|10(th)?|before|previous|preceding)\b'
+wrong = '\b(eleven|eleventh|11(th)?|twelve|same|itself|after it)\b'
+question = "What had the model read when token eleven was still a guess?"
+answer = "After the tenth, the one before it."
+
 [softmax-shift]
 title = "What softmax does not notice"
 task = "You add the same number to every score before softmax. What happens to the shares?"
@@ -96,6 +149,12 @@ right = '\b(nothing|no effect|same|unchanged|stay|not change|no change|don.?t ch
 wrong = '\b(increase|decrease|grow|shrink|sharper|flatter|larger|smaller|bigger|go (up|down))'
 answer = "Nothing. They stay the same."
 why = "That is why you may take off the largest score first, and nothing overflows."
+
+[softmax-shift.again]
+task = "Two lists of scores differ by the same constant everywhere. How do their softmax shares differ?"
+right = '\b(not at all|don.?t|do not chang|no difference|identical|same|equal|they are not)\b'
+wrong = '\b(constant|larger|smaller|higher|lower|sharper|flatter|exponential)'
+answer = "Not at all. They are the same."
 
 [temperature-up]
 title = "Turning the temperature up"
@@ -109,6 +168,12 @@ wrong = '\b(sharp|peak|narrow|pointed|greedy|confident|certain)'
 answer = "Flatter. The shares move closer together."
 why = "At temperature zero only the most likely token is left."
 
+[temperature-up.again]
+task = "You want the model to be more predictable. Do you raise the temperature or lower it?"
+right = '\b(lower|down|reduc|decreas|zero|cool)'
+wrong = '\b(raise|higher|increas|up)\b'
+answer = "Lower it. The likeliest token then takes more of the share."
+
 [kappa-why]
 title = "Agreement that means little"
 task = "Two judges agree on ninety percent of the answers, and both nearly always say good. Which number tells you whether that is better than luck?"
@@ -120,6 +185,13 @@ right = '\b(kappa|cap+a|krippendorff)'
 wrong = '\b(accuracy|precision|recall|f ?(1|one)|correlation|perplexity)\b'
 answer = "Cohen's kappa: agreement above chance, divided by the most there could be above chance."
 why = "With ninety percent good on both sides, luck alone gives eighty-two percent."
+
+[kappa-why.again]
+task = "A judge model agrees with people on ninety percent of the answers, and ninety percent of all answers are good. Why does that prove little?"
+right = '\b(chance|luck|always|base ?rate|baseline|imbalanc|unbalanced|by accident|constant)'
+wrong = '\b(too few|sample|small|expensive|slow)\b'
+question = "How often would a judge agree that calls everything good without reading it?"
+answer = "Because always saying good gives the same agreement by luck."
 
 [atomic-file]
 title = "Replacing a file safely"
@@ -133,6 +205,17 @@ wrong = '\b(copy|copies|copying|append|overwrit|delet)'
 answer = "Rename it over the old file, in the same folder."
 why = "Bring the contents to the disk first, or a power cut can leave you a new name on nothing."
 
+[atomic-file.again]
+task = "A program opens a settings file for writing and is killed half-way. What does the next reader find?"
+right = '\b(half|part|partial|broken|incomplete|truncat|empty|cut|corrupt|damaged|nothing)'
+wrong = '\b(old|previous|new|complete|whole|unchanged)\b'
+question = "What does opening a file for writing do to its contents, and when do the new ones arrive?"
+pointer = "See what mode w means in the documentation of open."
+link = "https://docs.python.org/3/library/functions.html#open"
+example = "A shop takes its old sign down before the new one is painted, and a customer comes by in between."
+why = "Write to a second file and rename it over the first, and nobody ever sees the state between."
+answer = "Half a file, or an empty one. The old contents went when the file was opened."
+
 [utf8-cut]
 title = "A letter cut in half"
 task = "Bytes arrive in chunks from a model server. When is it safe to decode them as text: per chunk, or per complete line?"
@@ -144,6 +227,12 @@ right = '\blines?\b'
 wrong = '\b(chunks?|every byte|each byte|any time|always)\b'
 answer = "Per complete line. A line break is never part of another letter."
 why = "Clients that decode each chunk fail on the first letter of two bytes that falls on a border."
+
+[utf8-cut.again]
+task = "A client decodes each chunk of bytes by itself. It works with English text. Which kind of text breaks it first?"
+right = '\b(accent|umlaut|emoji|non.?(ascii|english|latin)|unicode|multi.?byte|special char|foreign|hindi|marathi|chinese|german|french)'
+wrong = '\b(long|short|english|ascii|numbers?|empty)\b'
+answer = "Text with letters of more than one byte: accents, other scripts, emoji."
 
 [gather-order]
 title = "The order of gathered results"
@@ -157,6 +246,14 @@ wrong = '\b(finish|complet|done|fast|random|quick)'
 answer = "In the order in which you passed them, whatever finishes first."
 why = "If you want them as they come, use as completed or a queue."
 
+[gather-order.again]
+task = "You need each result as soon as it is there, not all of them at the end. Is gather the right tool?"
+right = '\b(no|nope|wrong|as.?completed|queue)\b'
+wrong = '\b(yes|yeah|right|correct|sure it is)\b'
+question = "When does gather hand over its first result?"
+example = "A waiter who serves only when every dish is ready does not help the guest who has to leave early."
+answer = "No. Gather gives everything at the end, in the order you passed. Use as completed."
+
 [super-means]
 title = "Where super leads"
 task = "In a family with multiple inheritance, super does not simply mean the parent class. What does it follow instead?"
@@ -168,6 +265,12 @@ right = '\b(resolution order|m\.? ?r\.? ?o\b|order of the (object|instance)|line
 wrong = '\b(base class|first parent|depth first|alphabet)'
 answer = "The method resolution order of the object."
 why = "So a class can hand over to a sibling it has never heard of."
+
+[super-means.again]
+task = "A class calls super, and the call lands in a class that is not among its parents. Is that a bug, or can it be right?"
+right = '\b(right|correct|fine|normal|intended|expected|not a bug|no bug|can be)\b'
+wrong = '\b(?<!not )(a bug|wrong|error|impossible|broken)\b'
+answer = "It can be right. In a larger family the next class in the order may be a sibling."
 
 [data-descriptor]
 title = "Property against instance"
@@ -181,6 +284,13 @@ wrong = '\b(instance|dict\w*|entry|object)\b.{0,20}\b(wins?|beats?|first|precede
 answer = "The property. It defines set, which makes it a data descriptor."
 why = "A plain function has only get, and loses. Cached property lives from that."
 
+[data-descriptor.again]
+task = "A cached property is computed once and then read from the instance. Which method must its descriptor not define for that to work?"
+right = '\b(set|setter|dunder ?set)\b'
+wrong = '\b(dunder ?)?(get|getter|init|del|delete|call)\b'
+question = "What gives a property the right to win over the instance, which a plain function does not have?"
+answer = "Set. Without it the entry in the instance wins, and the class is no longer asked."
+
 [float-order]
 title = "The seed of nondeterminism"
 task = "At temperature zero a model sometimes answers differently when the batch changes. Which property that ordinary addition has is missing for floating-point numbers?"
@@ -192,6 +302,15 @@ right = 'associat'
 wrong = '\b(commut|distribut|precision|linear)'
 answer = "It is not associative: the order of adding changes the last bits."
 why = "Another batch size splits the sums differently, and now and then another token comes out on top."
+
+[float-order.again]
+task = "You add a million small numbers to one huge one. To keep the small ones, do you add the huge one first or last?"
+right = '\b(last|end|after|finally)\b'
+wrong = '\b(first|start|beginning|before|does.?n.?t matter|no difference)\b'
+question = "What becomes of a one that is added to ten to the power of sixteen?"
+example = "Put coins on a letter scale and it shows them. Put them on a loaded lorry, and its scale shows the lorry."
+why = "Adding numbers of like size keeps the small ones. In Python, math dot f sum does it for you."
+answer = "Last. Beside the huge one each small one is rounded away."
 
 [speculative-quality]
 title = "A bad helper"
@@ -205,6 +324,12 @@ wrong = '\b(quality|accura|correct|worse answers)'
 answer = "Only speed. The result still follows the large model exactly."
 why = "Rejected guesses are drawn again from what the small model missed."
 
+[speculative-quality.again]
+task = "In speculative decoding you swap the small model for a worse one. Do the answers get worse?"
+right = '\b(no|nope|same|unchanged|not worse|only slower|slower)\b'
+wrong = '\b(?<!not )(yes|yeah|worse|they do)\b'
+answer = "No. They come more slowly, and follow the large model as before."
+
 [chain-errors]
 title = "Twenty steps in a row"
 task = "Each step of an agent works ninety-five times in a hundred. Twenty steps must all work. About how often does the whole run succeed, in percent?"
@@ -216,6 +341,13 @@ right = '\b(3[0-9]|4[0-2]|thirt(y|ies)|forty|(a|one) third)\b'
 wrong = '\b(9\d|ninety|100|hundred|[5-8]\d|fifty|sixty|seventy|eighty|zero|0)\b'
 answer = "About thirty-six percent."
 why = "A check that notices a failure and tries again brings it back to ninety-five."
+
+[chain-errors.again]
+task = "An agent has twenty steps and succeeds about a third of the time. About how reliable is one step, in percent?"
+right = '\b(9[4-6]|ninety.?(four|five|six))\b'
+wrong = '\b([1-8]\d|33|third|thirty|fifty|sixty|seventy|eighty|99|ninety.?nine|90)\b'
+question = "Twenty equal factors multiply to a third. Is each of them near a third, or near one?"
+answer = "About ninety-five percent."
 
 [semaphore-word]
 title = "Three places at the server"
@@ -229,6 +361,15 @@ wrong = '\b(lock|gather|event loop|barrier|mutex|condition)\b'
 answer = "A semaphore."
 why = "A queue with three workers does the same, and is better when requests keep coming."
 
+[semaphore-word.again]
+task = "You start a hundred coroutines with gather and nothing else. How many of them are under way at the same moment?"
+right = '\b(all|hundred|100|every)\b'
+wrong = '\b(one|1|three|few|ten|some|core|cpu|thread)'
+question = "Does gather have a place where you say how many may run together?"
+example = "A car park without a barrier lets in everybody who comes."
+why = "So a server with three slots is protected only when you add the limit yourself."
+answer = "All hundred. Gather sets no limit; a semaphore does."
+
 [top-p-cross]
 title = "The token on the line"
 task = "Top p sampling adds up tokens from the most likely one down. Is the token that crosses the limit kept or dropped?"
@@ -240,3 +381,10 @@ right = '\b(kept|keep|stay|included?|in)\b'
 wrong = '\b(drop|dropped|out|excluded?|removed?|thrown|cut|discarded?)\b'
 answer = "Kept. The set is the smallest one that reaches the limit."
 why = "So at least one token is always left."
+
+[top-p-cross.again]
+task = "Top p is zero point five, and the likeliest token alone has a share of zero point nine. How many tokens can be drawn?"
+right = '\b(one|1|single|only (that|the first|it))\b'
+wrong = '\b(none|zero|0|no tokens?|two|2|half|all)\b'
+question = "Is the token that crosses the limit inside the set or outside?"
+answer = "One: that token. It crosses the limit and is kept."

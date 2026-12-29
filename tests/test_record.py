@@ -103,3 +103,39 @@ def test_one_copy_a_day_and_seven_kept(record, tmp_path):
     copy = Record(tmp_path / "copies" / names[-1])
     assert copy.open_one().exercise == "x"
     copy.close()
+
+
+FIRST_VERSION = """
+CREATE TABLE episodes (
+    number INTEGER PRIMARY KEY, exercise TEXT NOT NULL, place TEXT NOT NULL CHECK (place IN ('desk', 'voice')),
+    opened_at TEXT NOT NULL, closed_at TEXT, outcome TEXT, grade INTEGER
+) STRICT;
+CREATE TABLE tries (
+    episode INTEGER NOT NULL REFERENCES episodes (number), number INTEGER NOT NULL, answer TEXT NOT NULL,
+    sure INTEGER NOT NULL, why TEXT NOT NULL, at TEXT NOT NULL, is_right INTEGER, output TEXT NOT NULL DEFAULT '',
+    actual TEXT NOT NULL DEFAULT '', failed TEXT NOT NULL DEFAULT '', PRIMARY KEY (episode, number)
+) STRICT;
+CREATE TABLE hints (
+    episode INTEGER NOT NULL, rung INTEGER NOT NULL, after_try INTEGER NOT NULL, text TEXT NOT NULL,
+    worded_by TEXT NOT NULL, at TEXT NOT NULL, PRIMARY KEY (episode, rung)
+) STRICT;
+INSERT INTO episodes VALUES (1, 'x', 'desk', '2026-12-29T10:00:00Z', NULL, NULL, NULL);
+INSERT INTO tries (episode, number, answer, sure, why, at, is_right) VALUES (1, 1, 'kept', 80, '', '2026-12-29T10:01:00Z', 0);
+PRAGMA user_version = 1;
+"""
+
+
+def test_a_record_of_the_first_version_is_brought_forward_once_and_loses_nothing(path):
+    path.parent.mkdir()
+    db = sqlite3.connect(path)
+    db.executescript(FIRST_VERSION)
+    db.close()
+    for _ in range(2):
+        record = Record(path)
+        episode = record.open_one()
+        assert (episode.form, [t.answer for t in episode.tries]) == (1, ["kept"])
+        record.close()
+    record = Record(path)
+    record.put_away(1, NOW, grade=1)
+    assert record.open_episode("x", NOW, form=2).form == 2
+    record.close()

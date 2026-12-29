@@ -16,3 +16,14 @@ nudge = "You expect the error to undo everything. Who raises it: the list while 
 when = "fine([1,2],)"
 belief = "Only the list is touched, so the tuple does not matter."
 nudge = "You see only the list changing. What does `+=` do with its result after the list has grown?"
+
+[[form]]
+when = ["error('a',[5])", "done('a',[5,6,7])"]
+say = [["`box[0] += [2]`", "`row[1] += [6, 7]`"], ["box[0]", "row[1]"]]
+giveaways = ['5, ?6, ?7']
+[[form]]
+when = ["1 True", "2 False"]
+title = "Adding to a set inside a tuple"
+task = "A tuple cannot be changed. A set inside it can. The first number is the size of the set at the end."
+say = [["`box[0] += [2]`", "`pair[0] |= {2}`"], ["`+=`", "`|=`"], ["box[0]", "pair[0]"], ["the list", "the set"], ["list", "set"]]
+giveaways = ['2 True', '\b(two|2) (elements|things|numbers)']

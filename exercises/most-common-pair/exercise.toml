@@ -19,3 +19,9 @@ nudge = "A token went into two joined ones. After a join, at which token does yo
 when = "check_the_first_among_equals"
 belief = "It does not matter which of two equally frequent pairs is taken."
 nudge = "Your choice among equal pairs differs from the rule. In which order do you go through the pairs when you look for the best?"
+
+[[form]]
+title = "One merge, in numbers"
+task = "A tokenizer works on numbers. Write `join_ids(ids, new_id)`: find the pair of neighbours that is most frequent, put `new_id` in the place of every occurrence, and return the pair and the new list. Among equally frequent pairs take the one that comes first. Joining goes from left to right, and a number can only be used once. Without any pair, return None and the list as it is."
+question = "In 7 7 7 there are two neighbouring pairs. How many of them can really be joined, and which?"
+say = [["A token went into two joined ones", "A number went into two joined ones"], ["at which token", "at which number"]]

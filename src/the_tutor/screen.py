@@ -107,6 +107,7 @@ def museum(
         exercise = catalogue.get(episode.exercise)
         if exercise is None:
             continue
+        exercise = exercise.form(episode.form)
         rooms.append(
             f"{episode.opened_at.astimezone(zone):%d %b %Y}  {exercise.title}  ({attempt.sure}% sure)\n"
             + _indented(_exhibit(exercise, attempt, covered=hidden(exercise.name)))

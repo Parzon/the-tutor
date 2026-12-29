@@ -19,4 +19,14 @@ nudge = "You used both new values. Which part does Python have to look at alread
 [[mistake]]
 when = "[3][3]"
 belief = "A generator starts again when it is read again."
-nudge = "Your first list fits. Where does a generator stand after it has been read to its end?"
+nudge = "Your first result fits. Where does a generator stand after it has been read to its end?"
+
+[[form]]
+when = ["30 0", "4 0", "3 3"]
+title = "A sum that waits"
+say = [["the condition included", "the factor included"], ["the new limit", "the new factor"], ["the first `for`", "the `for`"]]
+giveaways = ['\b3 0\b', 'second (sum|time) .{0,12}(0|zero|nothing)']
+[[form]]
+when = ["ac|", "xyz|", "bc|bc"]
+say = [["the new limit", "the new banned letter"], ["the old list", "the old letters"]]
+giveaways = ['\bbc\b']

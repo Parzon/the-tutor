@@ -150,3 +150,24 @@ def test_an_exercise_whose_folder_is_gone_can_still_be_put_away(make, record, cl
     with pytest.raises(RefusedError, match="skip"):
         make().current()
     assert make().skip().outcome == "skipped"
+
+
+def test_a_review_comes_in_another_form_and_the_museum_remembers_which(make, clock, catalogue):
+    lesson = make("late-names")
+    programs = []
+    for answer in ("[2,2,2] [0,1,2]", "[10,20] [20,20]", "['z','z','z'] ['x','y','z']"):
+        sitting, _ = lesson.next(more=True)
+        programs.append(sitting.exercise.start)
+        assert lesson.attempt("[2,2,2] [2,2,2]", 90, "from memory").episode.tries[0].right is False
+        assert lesson.attempt(answer, 90, "thought through").episode.outcome == "solved"
+        clock.later(days=30)
+    assert len(set(programs)) == 3
+    assert lesson.next()[0].exercise == catalogue["late-names"]
+
+
+def test_an_exercise_put_away_untried_comes_back_in_the_same_form(make, clock):
+    lesson = make("late-names")
+    lesson.next()
+    lesson.skip()
+    clock.later(days=1)
+    assert lesson.next()[0].episode.form == 1

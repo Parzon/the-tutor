@@ -16,3 +16,12 @@ nudge = "You let the assignment in `number` count. When is the value after `retu
 when = "1[1]"
 belief = "Once return has run, nothing can change the result."
 nudge = "You expect both results to be frozen. In `items`, does the finally block make a new list or work on the one being returned?"
+
+[[form]]
+when = ["0[]", "7['egg']"]
+say = [["`return x`", "`return amount`"], ["the name x", "the name amount"], ["`number`", "`total`"], ["`items`", "`basket`"]]
+giveaways = ['7 \[\]', '\bis empty\b', 'returns? (7|seven)\b']
+[[form]]
+when = ["5 5", "1 1"]
+say = [["`number`", "`second`"], ["`items`", "`first`"], ["a new list", "a new dictionary"], ["returned list", "returned dictionary"]]
+giveaways = ['5 1', '\b(five|5)\b']

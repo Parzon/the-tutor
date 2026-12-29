@@ -23,3 +23,8 @@ nudge = "All values are 1, so every result should be 1 as well. What do your wei
 when = "check_scores_are_scaled"
 belief = "The scaling is a detail that only matters in training."
 nudge = "The weights are too sharp. Which part of the formula depends on the length of a key?"
+
+[[form]]
+title = "Who looks at whom"
+task = "Write `weights(queries, keys)` for one attention head: a table with a row for each position and a column for each position. Row i holds the softmax over the scores query_i . key_j / sqrt(size of a key), for the positions j <= i; for every later position it holds 0.0. `softmax` is given."
+question = "The weights of each row must sum to 1 over the positions that are allowed. So must the forbidden ones be dealt with before softmax or after it?"
