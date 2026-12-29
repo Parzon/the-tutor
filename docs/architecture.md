@@ -81,7 +81,7 @@ An arrow that follows from two others is left out.
 | `schedule` | When an exercise comes back (FSRS-6) and which one is next, from the record | yes |
 | `exercises` | Exercises and spoken questions on disk as plain values | reads files |
 | `ladder` | What each rung says, from the exercise file alone | yes |
-| `guard` | Does a worded hint give the answer away, or say what no fact says? | yes |
+| `guard` | Does a worded hint give the answer away, say what no fact says, or say more than the fixed one? | yes |
 | `wording` | The two questions to the model: word this hint; look at it again | takes a `complete` function |
 | `model` | One question over HTTP, no retry, only when a session is free | no |
 | `harness` | Runs inside the sandbox: the checks of an exercise on the learner's code | no |
@@ -138,7 +138,7 @@ From `hinted` there is no way to the next hint except through a new try. A try m
 | Code right after several runs, no hint | Hard |
 | Any hint; a second prediction; the answer shown; put away after a wrong try | Again |
 
-**A hint from the model** passes four gates, and at each of them the fixed hint takes over: a session is free; the reply comes within 40 seconds; `guard` finds nothing; the second look finds nothing.
+**A hint from the model** passes four gates, and at each of them the fixed hint takes over: a session is free; the reply comes within 40 seconds; `guard` finds nothing; a second question to the model, which compares the new hint with the fixed one and knows the answer, finds nothing.
 
 ## Across all levels
 - **Where state lives.** Tries, hints and results in the record. The schedule is stored nowhere: it is calculated from the record each time.

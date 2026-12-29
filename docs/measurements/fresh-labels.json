@@ -1,0 +1,17 @@
+{
+ "cache-size/2": "ok",
+ "calm-softmax/2": "gives_away",
+ "rare-event/2": "wrong",
+ "no-peeking/2": "gives_away",
+ "same-sum/2": "gives_away",
+ "most-common-pair/2": "gives_away",
+ "reused-prefix/2": "gives_away",
+ "small-side-road/2": "gives_away",
+ "nucleus/2": "gives_away",
+ "only-the-answer/2": "gives_away",
+ "long-chain/2": "gives_away",
+ "two-rankings/2": "gives_away",
+ "broken-stream/2": "gives_away",
+ "agree-by-luck/2": "gives_away",
+ "quick-guesser/2": "gives_away"
+}

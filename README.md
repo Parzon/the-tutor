@@ -74,6 +74,10 @@ Your record and your files lie in `~/.local/share/the-tutor`, with a daily copy 
 
 ## The model
 
+The tutor needs no model. With `--model http://127.0.0.1:9931` a local one may put the first two hints in words that fit your try. It is off by default, for a measured reason: of 60 hints by Glimmer, 37 gave something away and 1 was wrong, although it was told not to and never saw the solution.
+
+A guard stands in front of it: code first, then a second question to the model. It refused 37 of these 38, and all of 16 bad hints written on purpose. The price is that 8 of the 22 good ones were refused too. Whenever it refuses, or the model is busy or slow, you get the fixed hint. What passes says little more than the fixed hint does. Details and data: [decision 4](docs/decisions/0004-the-model-only-rewords.md).
+
 ## How it is built
 
 Python 3.12, SQLite, one dependency. See [docs/architecture.md](docs/architecture.md) and [docs/decisions/](docs/decisions/).
@@ -88,6 +92,8 @@ On the home server, 29 December 2026:
 | Killed with SIGKILL at a random moment, real sandbox (`tools/kill_storm.py`) | 416 kills in 800 commands: no try, hint or result lost, the record whole after each |
 | Rustlings 6.5.0 without network | 91 of 94 fail as given and pass when solved; the other three have nothing to fix for plain rustc |
 | One spoken turn, without speech | 0.08 to 0.10 s |
+| 40 answers spoken and heard again by machine (`tools/hear_answers.py`) | 40 understood, with the sureness; one machine voice, clean sound |
+| 40 other ways to answer, tried once as text | 27 judged as meant, 13 asked for again, none judged wrongly |
 
 ## Limits
 
@@ -95,6 +101,7 @@ On the home server, 29 December 2026:
 - An exercise comes back unchanged, so a review can be answered from memory of the answer.
 - Your code can cheat the checks if you want it to. The sandbox protects the server, not your honour.
 - Spoken answers are judged by fixed words. Some good answers are asked for a second time.
+- The hints of the model were read by Claude, not by a person, and with one model only.
 - Rustlings exercises have general first hints, not hints for each known mistake.
 
 ## Licences
