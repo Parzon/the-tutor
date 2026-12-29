@@ -1,0 +1,17 @@
+track = "python"
+kind = "write"
+order = 12
+title = "The same message twice"
+task = """
+Messages can arrive twice. Write `record(db, message_id, amount)`: it adds the payment and returns True, or returns
+False and changes nothing when that id is known. Two programs may do it at the same moment, so asking first and then
+inserting is not good enough. `db` is an open sqlite3 connection; you may change SCHEMA."""
+question = "Two programs both ask 'is this id known?' and both hear no. Who is the only one that could still notice?"
+pointer = "SQLite's page on the upsert clause; and think about what the table itself can forbid."
+link = "https://www.sqlite.org/lang_upsert.html"
+why = "Between a check and an insert there is always a gap. The database can close it: a primary key on the message id, and an insert that does nothing on a conflict. rowcount says whether the row is new. This is what makes a job safe to run twice."
+giveaways = ['primary key', '\bunique\b', 'on conflict', 'rowcount', 'or ignore']
+[[mistake]]
+when = "check_the_table_forbids_doubles"
+belief = "Asking first and inserting afterwards is safe."
+nudge = "Your function behaves as long as it is alone. What happens when another program inserts between your question and your insert?"

@@ -1,0 +1,23 @@
+track = "ai"
+kind = "write"
+order = 15
+title = "A small model guesses for a large one"
+task = """
+In speculative decoding a small model proposes a token drawn from its shares q; the large model has shares p. Write
+`decide(token, p, q, first, second)`: keep the token when first < p[token] / q[token]. Otherwise draw another one, with
+`second`, from the shares max(p - q, 0) made to sum to 1: walk through the tokens and take the first whose running sum is
+above `second`. `first` and `second` are random numbers from 0 to 1. Return the token. The result must be as if it had
+been drawn from p."""
+question = "Which tokens does the small model propose too rarely? Where must the missing share come from when a proposal is turned down?"
+pointer = "Algorithm 1 and appendix A.1 of 'Fast Inference from Transformers via Speculative Decoding' give the rule and the short proof."
+link = "https://arxiv.org/abs/2211.17192"
+why = "A token that the small model likes too much is kept with p/q only, so it ends up with share p. What is missing are exactly the tokens with p above q, and the second draw hands out that difference. Drawing again from p itself would be plausible and wrong: overrated tokens would get a second chance. So a bad small model costs speed, never quality."
+giveaways = ['instead of (from )?p\b', 'not (from )?p itself', 'overrated', 'sum\(rest\)']
+[[mistake]]
+when = "check_together_it_is_p"
+belief = "After a refusal one can simply draw from the large model."
+nudge = "Each step looks right, but over many draws the shares are off. Which tokens get a second chance in your code that they should not have?"
+[[mistake]]
+when = "check_the_rest_sums_to_one"
+belief = "The differences are shares already."
+nudge = "For a large `second` no token was found. What do the differences add up to, and what should shares add up to?"

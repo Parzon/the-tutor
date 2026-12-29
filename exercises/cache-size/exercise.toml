@@ -1,0 +1,18 @@
+track = "ai"
+kind = "predict"
+order = 1
+title = "Memory for one long conversation"
+task = "A model with 32 layers uses grouped-query attention: 32 query heads, 8 key-value heads, 128 numbers per head, 2 bytes per number. How many GiB does its cache take for 8,192 tokens?"
+question = "For each token and layer, what exactly is kept for later: queries, keys, values? And how many heads does each of these have here?"
+pointer = "The paper on grouped-query attention says which heads are shared. The cache holds what later tokens need from earlier ones."
+link = "https://arxiv.org/abs/2305.13245"
+why = "The cache holds keys and values, never queries: 2 x 32 layers x 8 heads x 128 x 8,192 tokens x 2 bytes = 1 GiB. The number of query heads does not matter, which is the whole point of grouping. Doubling the context doubles this for every conversation held at once."
+giveaways = ['\b1(\.0)? ?GiB', '\bone GiB', '\bkeys and values\b', 'quer(y|ies) (are|is) not']
+[[mistake]]
+when = "4.0"
+belief = "The cache grows with the number of query heads."
+nudge = "Your number fits a model in which every query head has its own partner. What does this configuration share?"
+[[mistake]]
+when = "0.5"
+belief = "One tensor per layer is kept."
+nudge = "You are off by a factor that comes from counting too few tensors. What does an attention step read from earlier tokens?"

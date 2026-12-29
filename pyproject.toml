@@ -5,7 +5,9 @@ description = "A terminal tutor that makes you try first, gives hints one step a
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = []
+dependencies = [
+    "fsrs==6.3.5",
+]
 
 [dependency-groups]
 dev = ["ruff==0.17.8", "mypy==2.5.0", "pytest>=8"]
@@ -35,6 +37,7 @@ cache_dir = "/dev/null"
 line-length = 110
 target-version = "py312"
 cache-dir = "/tmp/ruff-cache"
+extend-exclude = ["exercises"]  # half of them are wrong on purpose; tests/test_catalogue.py checks them
 
 [tool.ruff.lint]
 # F, E: errors. I: import order. N: names. B: likely bugs. UP: current syntax. C90, PLR: size and complexity.

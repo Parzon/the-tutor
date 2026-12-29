@@ -1,0 +1,18 @@
+track = "python"
+kind = "predict"
+order = 2
+title = "Adding to something inside a tuple"
+task = "A tuple cannot be changed. A list inside it can."
+question = "`box[0] += [2]` is two steps, not one. Which are they, in which order, and which of them can fail?"
+pointer = "The Python FAQ has this case: 'Why does a_tuple[i] += [\"item\"] raise an exception when the addition works?'."
+link = "https://docs.python.org/3/faq/programming.html"
+why = "`+=` first asks the list to extend itself, which works and changes the list in place. Then it assigns the result back to box[0], which a tuple refuses. So there is an error and the change has happened anyway: an exception does not mean that nothing changed."
+giveaways = ['\[1, ?2\]', '(both|error and).*(change|extend)', 'already (been )?(changed|extended)']
+[[mistake]]
+when = "refused([1],)"
+belief = "When an operation raises, nothing has changed."
+nudge = "You expect the error to undo everything. Who raises it: the list while it grows, or the tuple when it is assigned to?"
+[[mistake]]
+when = "fine([1,2],)"
+belief = "Only the list is touched, so the tuple does not matter."
+nudge = "You see only the list changing. What does `+=` do with its result after the list has grown?"

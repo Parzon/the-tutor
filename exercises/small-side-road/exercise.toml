@@ -1,0 +1,25 @@
+track = "ai"
+kind = "write"
+order = 10
+title = "An adapter beside a frozen layer"
+task = """
+A LoRA adapter gives a frozen matrix W a small side road: the output is W x + (alpha / r) * B (A x), where A has r rows.
+Write `forward(W, A, B, alpha, x)`, and `merge(W, A, B, alpha)`, which returns one matrix that gives the same output
+without the side road and leaves W as it was. `times(M, v)` is given; matrices are lists of rows."""
+question = "What are the shapes of A and B, and where can you read the rank r from them?"
+pointer = "Section 4.1 of the LoRA paper gives the formula and says how the scaling is meant."
+link = "https://arxiv.org/abs/2106.09685"
+why = "Going through A first means r numbers in the middle: cheap to train and to store. Because all of it is linear, W + (alpha / r) B A is the same function, so serving a merged model costs nothing extra. The scale belongs to both forms; forgetting it in one of them is the classic reason why a merged model behaves differently."
+giveaways = ['alpha ?/ ?len', 'len\(A\)', '(number|count) of rows (of|in) A', 'W ?\+ ?']
+[[mistake]]
+when = "check_the_scale"
+belief = "alpha is the scale."
+nudge = "Your side road is too strong by a constant factor. What does the formula divide alpha by, and how large is that here?"
+[[mistake]]
+when = "check_merging_changes_nothing"
+belief = "The merged matrix is W plus the product, and the scale belongs to training."
+nudge = "Your two functions disagree. Write out both formulas side by side: which factor appears in one of them only?"
+[[mistake]]
+when = "check_the_frozen_matrix_stays"
+belief = "A copy of the outer list is a new matrix."
+nudge = "The frozen matrix was changed by merging. Which of your lines writes into a row, and whose row is it?"

@@ -6,6 +6,8 @@
 set -eu
 cd "$(dirname "$0")"
 export PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}"      # for tests that start the program as a process
+# the sandbox has its own pytest but not fsrs; `uv sync` puts that into .venv, which the sandbox can see
+for packages in .venv/lib/python3.12/site-packages; do [ ! -d "$packages" ] || export PYTHONPATH="$PYTHONPATH:$packages"; done
 run() { if command -v "$1" >/dev/null 2>&1; then "$@"; else uv run --quiet --group dev "$@"; fi; }
 
 lint() {

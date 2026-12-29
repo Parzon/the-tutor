@@ -1,0 +1,21 @@
+track = "ai"
+kind = "write"
+order = 14
+title = "Does the judge agree with people?"
+task = """
+A model judges answers as good or bad, and so did a person. Write `kappa(a, b)` for two equally long lists of labels:
+(agreement - chance) / (1 - chance). `agreement` is the share of equal labels, `chance` the share that two judges with
+these habits would reach by luck. When chance is 1, return 0.0: such lists prove nothing."""
+question = "If a judge calls 90% of all answers good without reading them, how often does it agree with a person who also calls 90% good?"
+pointer = "The article on Cohen's kappa works through an example with a small table."
+link = "https://en.wikipedia.org/wiki/Cohen%27s_kappa"
+why = "For each label, chance is the share of it in one list times its share in the other; add these up over all labels. With 90% good on both sides luck alone gives 82%, so 85% agreement is nearly worthless. This is why a judge must be tested on a balanced set, or with kappa and not with plain agreement."
+giveaways = ['multipl', 'product of', 'share .{0,40} times', '\b82 ?%', '0\.82']
+[[mistake]]
+when = "check_habits_matter"
+belief = "By luck two judges agree half of the time."
+nudge = "You use the same chance for every pair of judges. How does it change when both of them nearly always say good?"
+[[mistake]]
+when = "check_labels_only_one_uses"
+belief = "Both judges use the same labels."
+nudge = "One judge used a label the other never did. What is the share of a label that does not appear?"

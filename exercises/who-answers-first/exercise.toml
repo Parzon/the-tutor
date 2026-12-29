@@ -1,0 +1,18 @@
+track = "python"
+kind = "predict"
+order = 4
+title = "An attribute in two places"
+task = "Both names exist in the class and in the instance's own dictionary."
+question = "Two objects in the class can answer for an attribute. What does one of them define that the other does not, and why might Python care?"
+pointer = "Read 'Invocation from an instance' in the Descriptor Guide, especially the order of precedence for data and non-data descriptors."
+link = "https://docs.python.org/3/howto/descriptor.html"
+why = "A descriptor in the class with __set__ or __delete__ (a data descriptor, such as property) wins over the instance's dictionary. One with only __get__ (such as a function, or functools.cached_property) loses to it. That is how cached_property works: the first call stores the value in the instance, and from then on the class is not asked."
+giveaways = ['class instance', 'property (wins|beats|comes first|takes)', 'data descriptors? (win|beat|come first|take)']
+[[mistake]]
+when = "instance instance"
+belief = "The instance's own dictionary is always looked at first."
+nudge = "You let the instance answer both times. How could a property protect its value if a dictionary entry were enough to hide it?"
+[[mistake]]
+when = "class class"
+belief = "Descriptors in the class always come first."
+nudge = "You let the class answer both times. How does functools.cached_property manage to be asked only once?"

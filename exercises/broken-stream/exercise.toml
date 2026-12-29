@@ -1,0 +1,25 @@
+track = "ai"
+kind = "write"
+order = 13
+title = "Reading a model's answer as it streams"
+task = """
+Model servers stream lines such as `data: {"t": "Hi"}`, each followed by an empty line, and at the end `data: [DONE]`.
+Write `texts(chunks)`: it takes an iterable of bytes, cut anywhere, even inside a letter such as é, and yields each "t"
+as soon as its line is complete. Lines that do not begin with `data: ` are ignored, and nothing is read after [DONE]."""
+question = "When a chunk arrives, what do you know about where it was cut? What has to wait for the next one?"
+pointer = "The WHATWG page on server-sent events describes the format. For letters cut in half, compare splitting bytes with splitting text."
+link = "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+why = "Collect bytes, and cut out a line only when its end has arrived. A line break byte is never part of a longer letter in UTF-8, so a complete line can always be decoded, while a chunk cannot. Every hand-written client that decodes each chunk works in the test and fails on the first emoji that falls on a border."
+giveaways = ['(collect|keep|buffer|hold)\w* (the )?bytes', '\bbuffer', 'incremental', 'decode .{0,30}(line|later|after)']
+[[mistake]]
+when = "check_cut_inside_a_letter"
+belief = "A chunk is always whole text."
+nudge = "The cut went through a letter that takes two bytes. At which moment do you turn bytes into text?"
+[[mistake]]
+when = "check_cut_inside_a_line"
+belief = "The server sends one line per chunk."
+nudge = "A line arrived in two pieces. What does your code do with a piece that has no end yet?"
+[[mistake]]
+when = "check_as_soon_as_possible"
+belief = "It is enough to be right at the end."
+nudge = "The texts are right, but they all come at the end. How much of the stream do you read before the first one goes out?"

@@ -1,0 +1,20 @@
+track = "ai"
+kind = "write"
+order = 7
+title = "Softmax without overflow"
+task = """
+Write `softmax(scores)` for a list of floats: each share is exp(score) divided by the sum of all exp(score). It must also
+work for scores such as 1000 or -1000, where exp gives an error or only zeros."""
+question = "If you add the same number to every score, what happens to the shares? Can you use that freedom?"
+pointer = "The article 'Exp-normalize trick' and the notes of scipy's logsumexp both treat this."
+link = "https://timvieira.github.io/blog/post/2014/02/11/exp-normalize-trick/"
+why = "Shares do not change when all scores move by the same amount. Taking the largest score off makes the largest exponent 0, so nothing overflows and at least one term is 1. Terms far below become 0, which is right to machine precision. Libraries go one step further and stay in log space for the loss."
+giveaways = ['(subtract|tak(e|ing) (away|off)|minus|shift(ing)? by) .{0,30}(max|largest|biggest|highest)', '(max|largest|biggest|highest) .{0,30}(subtract|taken? (away|off)|to (0|zero))']
+[[mistake]]
+when = "check_large_scores"
+belief = "Python's floats grow as needed, as its integers do."
+nudge = "exp(1000) has no float. Is the size of the scores what matters for the shares, or the distance between them?"
+[[mistake]]
+when = "check_very_negative_scores"
+belief = "Large scores are the only danger."
+nudge = "Large scores work now. What is the sum of the exponentials when every score is far below zero?"

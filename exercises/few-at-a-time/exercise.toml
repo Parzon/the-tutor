@@ -1,0 +1,20 @@
+track = "python"
+kind = "write"
+order = 9
+title = "Many jobs, few at a time"
+task = """
+Write `run_all(jobs, most)`. `jobs` is a list of functions without arguments, each returning a coroutine.
+Run them all with at most `most` running at any moment, and return their results in the order of `jobs`."""
+question = "Who counts how many jobs are inside right now, and what does a job have to do before it may begin and when it ends?"
+pointer = "asyncio has a class for exactly this kind of counter, among its synchronisation primitives."
+link = "https://docs.python.org/3/library/asyncio-sync.html"
+why = "A semaphore holds `most` places. Each job takes one before it starts and gives it back in every case, also when it fails, because of `async with`. gather keeps the order. The job must be called inside the semaphore, or its work may begin too early. The same few lines protect a model server with three slots."
+giveaways = ['semaphore']
+[[mistake]]
+when = "check_never_more_than_allowed"
+belief = "gather by itself limits how much runs at once."
+nudge = "Everything ran, but too much at once. At which point in your code does a job have to wait for another one to end?"
+[[mistake]]
+when = "check_they_do_run_together"
+belief = "Awaiting in a loop is running at the same time."
+nudge = "Your jobs are correct and slow. While one of them sleeps, which line is your function standing on?"

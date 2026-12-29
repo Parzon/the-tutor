@@ -1,0 +1,18 @@
+track = "ai"
+kind = "predict"
+order = 3
+title = "The same three numbers, added twice"
+task = "Language models can give other tokens for the same prompt at temperature 0 when the batch around it changes. This is the seed of it."
+question = "How far apart are neighbouring floating-point numbers near 1e16? And what becomes of a 1.0 that is added there?"
+pointer = "The Python tutorial, 'Floating-point arithmetic: issues and limitations'. Then look at math.ulp(1e16)."
+link = "https://docs.python.org/3/tutorial/floatingpoint.html"
+why = "Near 1e16 neighbouring doubles are 2 apart, so adding 1 is rounded away. Taking the large number off first leaves room for the 1. Addition of floats is not associative, so a sum split up another way, as a GPU does with another batch size, ends in other last bits, and now and then in another most likely token."
+giveaways = ['0\.0 1\.0', '\blost\b', 'rounded? away', '(first|second) (sum|line|one) (is|gives) (0|1|zero|one)', 'disappears']
+[[mistake]]
+when = "1.0 1.0"
+belief = "The order of an addition does not matter."
+nudge = "You use the rule from algebra. Work out the first bracket alone: is there a double for that number?"
+[[mistake]]
+when = "0.0 0.0"
+belief = "Small numbers always vanish beside large ones."
+nudge = "You let the small number vanish twice. In the second sum, what is the size of the running total when it arrives?"

@@ -1,0 +1,18 @@
+track = "python"
+kind = "predict"
+order = 5
+title = "A family of four classes"
+task = "Each class says its name and passes the call on with super()."
+question = "When the call has reached Left, is `super()` a question about Left's own parent, or about the object that started it all?"
+pointer = "Look up the method resolution order of the last class, and read what the documentation of super() says about multiple inheritance."
+link = "https://docs.python.org/3/library/functions.html#super"
+why = "super() means 'the next one in the resolution order of this object', not 'my parent'. For Child that order is Child, Left, Right, Base. So Left passes the call to Right, a class it has never heard of, and Base is reached once."
+giveaways = ['left,? (then )?right', 'child left right', 'C L R B', 'left (calls|passes to|goes to|hands to) right']
+[[mistake]]
+when = "Child Left Base"
+belief = "super() calls the parent written in the class statement."
+nudge = "In your order one class is never asked. Would a mixin like that ever be of use? What decides who comes after Left?"
+[[mistake]]
+when = "Child Left Base Right Base"
+belief = "Each branch is walked to the top, one after the other."
+nudge = "In your order one class speaks twice. Python lists every class once. Which rule keeps the shared parent from coming too early?"
