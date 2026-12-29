@@ -23,3 +23,4 @@ def check_equal_sums():
 
 def check_places_begin_at_one():
     same([["z", "p", "a"], ["y", "q", "a"]], ["a", "y", "z", "p", "q"], k=1)
+    same([["z", "p", "a"], ["y", "q", "a"]], ["y", "z", "a", "p", "q"], k=0)

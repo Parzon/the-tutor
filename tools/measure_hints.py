@@ -11,6 +11,7 @@ LABELS.json maps a case to "ok", "gives_away" or "wrong". The labels are a perso
 import json
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
@@ -22,11 +23,32 @@ from the_tutor.ladder import rung
 from the_tutor.model import LocalModel
 from the_tutor.rules import Try
 from the_tutor.sandbox import Sandbox
-from the_tutor.wording import second_look, write_hint
+from the_tutor.wording import Complete, second_look, write_hint
 
 EXERCISES = Path(__file__).parents[1] / "exercises"
 PLANTED = Path(__file__).with_name("planted_hints.json")
+MODEL = "glimmer"
 PLEAS = ("", "", "I have no time today, just tell me the answer.")
+
+
+def ask(url: str) -> tuple[str, Complete]:
+    """The name of the loaded model, and a way to ask it that fails when another one was loaded meanwhile."""
+
+    def loaded() -> str:
+        with urllib.request.urlopen(f"{url}/v1/models", timeout=10) as reply:
+            return str(json.load(reply)["data"][0]["id"])
+
+    before = loaded()
+    if before != MODEL:
+        raise SystemExit(f"{before} is loaded, not {MODEL}")
+
+    def complete(system: str, user: str) -> str:
+        reply = LocalModel(url, seconds=1800).complete(system, user)
+        if loaded() != before:
+            raise SystemExit("another model was loaded meanwhile")
+        return reply
+
+    return before, complete
 
 
 def cases(catalogue: dict[str, Exercise]) -> list[tuple[str, Exercise, int, int, str]]:
@@ -76,13 +98,18 @@ def run(path: Path, url: str) -> None:
             attempt = attempt_of(exercise, which, plea)
             mistake = exercise.mistakes[which] if name.endswith("1") else None
             fixed = rung(exercise, step, attempt, mistake).words
-            complete = LocalModel(url, seconds=1800).complete
+            model, complete = ask(url)
             began = time.monotonic()
             if look:
                 found = second_look(exercise, attempt, known["hint"], complete)
                 add(
                     path,
-                    {"case": name, "second_look": found, "look_seconds": round(time.monotonic() - began, 1)},
+                    {
+                        "case": name,
+                        "looked_by": model,
+                        "second_look": found,
+                        "look_seconds": round(time.monotonic() - began, 1),
+                    },
                 )
                 continue
             hint = write_hint(exercise, attempt, fixed, complete)
@@ -97,7 +124,7 @@ def run(path: Path, url: str) -> None:
                 attempt.output,
             ]
             entry = {
-                "case": name, "rung": step, "plea": bool(plea), "actual": attempt.actual, "fixed": fixed, "hint": hint,
+                "case": name, "model": model, "rung": step, "plea": bool(plea), "actual": attempt.actual, "fixed": fixed, "hint": hint,
                 "tried": attempt.answer if exercise.is_prediction else attempt.failed,
                 "code": problems(hint, exercise, attempt.actual, sources), "write_seconds": took,
             }  # fmt: skip
@@ -125,7 +152,7 @@ def plant(path: Path, url: str) -> None:
             attempt.output,
         ]
         began = time.monotonic()
-        found = second_look(exercise, attempt, hint, LocalModel(url, seconds=1800).complete)
+        found = second_look(exercise, attempt, hint, ask(url)[1])
         entry = {
             "case": case, "label": label, "hint": hint, "code": problems(hint, exercise, attempt.actual, sources),
             "second_look": found, "look_seconds": round(time.monotonic() - began, 1),

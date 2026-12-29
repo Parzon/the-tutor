@@ -33,6 +33,14 @@ def check_a_get_counts_as_use():
     assert got == [1, None, 3], f"a was used last before c came, still: {got}"
 
 
+def check_a_second_put_counts_as_use():
+    cache = Cache(2, 10, Clock())
+    for key, value in (("a", 1), ("b", 2), ("a", 3), ("c", 4)):
+        cache.put(key, value)
+    got = [cache.get(key) for key in "abc"]
+    assert got == [3, None, 4], f"a was put again before c came, still: {got}"
+
+
 def check_old_ones_are_gone():
     clock = Clock()
     cache = Cache(2, 10, clock)
@@ -41,6 +49,9 @@ def check_old_ones_are_gone():
     assert cache.get("a") == 1, "exactly 10 seconds is not older than 10 seconds"
     cache = Cache(2, 10, clock)
     cache.put("a", 1)
+    cache.put("b", 2)
+    clock.now = 15
+    assert cache.get("b") == 2, "an entry of 5 seconds was not given out"
     clock.now = 21
     assert cache.get("a") is None, "an entry of 11 seconds was still given out"
 

@@ -32,6 +32,7 @@ def check_the_mean_is_over_what_counts():
     tokens = [0, 1, 2, 3]
     scores = [EVEN, EVEN, EVEN, EVEN]
     near(loss(scores, tokens, [False, False, False, True]), log(4))
+    near(loss([EVEN, sure_of(2), EVEN, EVEN], tokens, [False, True, True, False]), log(4) / 2)
 
 
 def check_nothing_to_train_on():

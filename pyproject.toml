@@ -9,6 +9,9 @@ dependencies = [
     "fsrs==6.3.5",
 ]
 
+[project.scripts]
+the-tutor = "the_tutor.__main__:main"
+
 [dependency-groups]
 dev = ["ruff==0.17.8", "mypy==2.5.0", "pytest>=8"]
 

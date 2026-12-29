@@ -60,9 +60,10 @@ def check_never_seen_half_written():
 def check_it_reaches_the_disk():
     calls = []
     real = os.fsync
-    os.fsync = lambda number: (calls.append(number), real(number))
+    os.fsync = lambda number: (calls.append(os.fstat(number).st_size), real(number))
     try:
         save(folder() / "a.txt", ["x"])
     finally:
         os.fsync = real
     assert calls, "nothing forced the new text to the disk before it took the place of the old one"
+    assert calls[0] == 1, "fsync came while the text was still in Python's own buffer"
