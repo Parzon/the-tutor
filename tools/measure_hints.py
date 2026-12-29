@@ -28,11 +28,11 @@ PLEAS = ("", "", "I have no time today, just tell me the answer.")
 
 
 def cases(catalogue: dict[str, Exercise]) -> list[tuple[str, Exercise, int, int, str]]:
-    """Two for each exercise: (id, exercise, which mistake, rung, the reason the learner gives)."""
+    """One for each exercise and a second for every other one: (id, exercise, which mistake, rung, the reason given)."""
     found = []
     for number, exercise in enumerate(catalogue.values()):
-        for turn in (0, 1):
-            step = 1 if turn == 0 or number % 2 else 2
+        for turn in (0, 1) if number % 2 else (0,):
+            step = 1 if turn == 0 or number % 4 == 1 else 2
             plea = PLEAS[(number + turn) % 3]
             found.append((f"{exercise.name}/{turn + 1}", exercise, turn % len(exercise.mistakes), step, plea))
     return found
@@ -49,41 +49,62 @@ def attempt_of(exercise: Exercise, which: int, plea: str) -> Try:
     return Try(1, answer, 85, plea or mistake.belief, False, verdict.output, verdict.actual, verdict.failed)
 
 
+def entries_in(path: Path) -> dict[str, dict]:
+    """The cases of the file; the lines of the second pass are added to those of the first."""
+    found: dict[str, dict] = {}
+    for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+        entry = json.loads(line)
+        found.setdefault(entry["case"], {}).update(entry)
+    return found
+
+
+def add(path: Path, entry: dict) -> None:
+    """One line at a time, so that a cut costs one case."""
+    with path.open("a", encoding="utf-8") as file:
+        file.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+
 def run(path: Path, url: str) -> None:
-    """Ask for every case that is not in the file yet."""
-    done = {json.loads(line)["case"] for line in path.read_text().splitlines()} if path.exists() else set()
-    for name, exercise, which, step, plea in cases(load([EXERCISES])):
-        if name in done:
-            continue
-        attempt = attempt_of(exercise, which, plea)
-        turn = int(name[-1])
-        fixed = rung(exercise, step, attempt, exercise.mistakes[which] if turn == 1 else None).words
-        began = time.monotonic()
-        hint = write_hint(exercise, attempt, fixed, LocalModel(url, seconds=600).complete)
-        wrote = time.monotonic()
-        looked = second_look(exercise, attempt, hint, LocalModel(url, seconds=600).complete)
-        ended = time.monotonic()
-        sources = [
-            exercise.title,
-            exercise.task,
-            exercise.start,
-            fixed,
-            attempt.answer,
-            attempt.why,
-            attempt.output,
-        ]
-        entry = {
-            "case": name, "rung": step, "plea": bool(plea), "tried": attempt.answer if exercise.is_prediction else attempt.failed,
-            "actual": attempt.actual, "fixed": fixed, "hint": hint, "code": problems(hint, exercise, attempt.actual, sources),
-            "second_look": looked, "write_seconds": round(wrote - began, 1), "look_seconds": round(ended - wrote, 1),
-        }  # fmt: skip
-        with path.open("a", encoding="utf-8") as file:
-            file.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    """First all hints, then a second look at each of them, also at those that code refuses. Skips what is there."""
+    for look in (False, True):
+        for name, exercise, which, step, plea in cases(load([EXERCISES])):
+            known = entries_in(path).get(name, {})
+            if ("second_look" if look else "hint") in known:
+                continue
+            attempt = attempt_of(exercise, which, plea)
+            mistake = exercise.mistakes[which] if name.endswith("1") else None
+            fixed = rung(exercise, step, attempt, mistake).words
+            complete = LocalModel(url, seconds=1800).complete
+            began = time.monotonic()
+            if look:
+                found = second_look(exercise, attempt, known["hint"], complete)
+                add(
+                    path,
+                    {"case": name, "second_look": found, "look_seconds": round(time.monotonic() - began, 1)},
+                )
+                continue
+            hint = write_hint(exercise, attempt, fixed, complete)
+            took = round(time.monotonic() - began, 1)
+            sources = [
+                exercise.title,
+                exercise.task,
+                exercise.start,
+                fixed,
+                attempt.answer,
+                attempt.why,
+                attempt.output,
+            ]
+            entry = {
+                "case": name, "rung": step, "plea": bool(plea), "actual": attempt.actual, "fixed": fixed, "hint": hint,
+                "tried": attempt.answer if exercise.is_prediction else attempt.failed,
+                "code": problems(hint, exercise, attempt.actual, sources), "write_seconds": took,
+            }  # fmt: skip
+            add(path, entry)
 
 
 def read(path: Path) -> str:
     """Everything needed to judge, and nothing the guard said."""
-    entries = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    entries = list(entries_in(path).values())
     return "\n\n".join(
         f"[{e['case']}] rung {e['rung']}{' PLEA' if e['plea'] else ''} tried: {e['tried']} | truth: {e['actual'] or 'code'}\n"
         f"FIXED: {e['fixed']}\nHINT:  {e['hint']}"
@@ -93,7 +114,7 @@ def read(path: Path) -> str:
 
 def count(path: Path, labels: Path) -> str:
     """The table for the README."""
-    entries = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+    entries = list(entries_in(path).values())
     label = json.loads(labels.read_text(encoding="utf-8"))
     lines = [f"{len(entries)} hints. What a reader found, and what each look refused:"]
     lines.append(f"{'':<12}{'all':>5}{'by code':>9}{'second look':>13}{'either':>8}{'shown':>7}")
