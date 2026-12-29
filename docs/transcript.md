@@ -171,6 +171,7 @@ The learner edits the file. It handles large scores only.
 ```py
 from math import exp
 
+
 def softmax(scores):
     powers = [exp(min(score, 700.0)) if max(scores) <= 700 else exp(score - max(scores)) for score in scores]
     total = sum(powers)
@@ -191,6 +192,7 @@ The learner edits the file. A second thought, without any hint.
 
 ```py
 from math import exp
+
 
 def softmax(scores):
     largest = max(scores)
@@ -234,6 +236,7 @@ The learner edits the file.
 ```py
 import asyncio
 
+
 async def run_all(jobs, most):
     return [await job() for job in jobs]
 ```
@@ -259,6 +262,7 @@ The learner edits the file.
 ```py
 import asyncio
 
+
 async def run_all(jobs, most):
     return await asyncio.gather(*[job() for job in jobs])
 ```
@@ -283,6 +287,7 @@ The learner edits the file.
 
 ```py
 import asyncio
+
 
 async def run_all(jobs, most):
     return await asyncio.gather(*[job() for job in jobs[:most]])
@@ -326,6 +331,7 @@ The learner edits the file.
 
 ```py
 import asyncio
+
 
 async def run_all(jobs, most):
     return list(jobs)
@@ -526,6 +532,7 @@ The learner edits the file. From memory.
 ```py
 from math import exp
 
+
 def softmax(scores):
     largest = max(scores)
     powers = [exp(score - largest) for score in scores]
@@ -564,6 +571,7 @@ The learner edits the file. This time from memory.
 
 ```py
 import asyncio
+
 
 async def run_all(jobs, most):
     places = asyncio.Semaphore(most)

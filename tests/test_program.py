@@ -123,3 +123,22 @@ def test_pretended_time_needs_its_own_folder():
     done = subprocess.run(command, capture_output=True, text=True, check=False)
     assert done.returncode == 2
     assert "--data" in done.stderr
+
+
+def test_killed_at_many_moments(tutor):
+    """Whatever the moment, the next start finds a whole record, tries without gaps, and a verdict for each."""
+    tutor("next", "python")
+    seen = 0
+    for number in range(1, 16):
+        process = tutor("try", "--answer", str(number), "--why", "x", "--sure", "10", slow="0.01")
+        time.sleep(number * 0.02)
+        process.send_signal(signal.SIGKILL)
+        process.communicate()
+        code, out, err = tutor("show")
+        assert code == 0, err
+        tries = [line for line in out.splitlines() if line.startswith("Try ")]
+        assert [line.split(",")[0] for line in tries] == [f"Try {n}" for n in range(1, len(tries) + 1)]
+        assert all("wrong" in line for line in tries)
+        assert seen <= len(tries) <= seen + 1
+        seen = len(tries)
+    assert 0 < seen < 15  # some were killed before and some after the try was written down
