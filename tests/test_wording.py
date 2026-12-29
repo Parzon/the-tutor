@@ -64,7 +64,9 @@ def server():
         def do_GET(self):
             self.send_response(200)
             self.end_headers()
-            self.wfile.write(json.dumps([{"is_processing": busy} for busy in behaviour["slots"]]).encode())
+            slots = [{"is_processing": busy} for busy in behaviour.get("slots", [])]
+            models = {"data": [{"id": "some-model"}]}
+            self.wfile.write(json.dumps(models if self.path == "/v1/models" else slots).encode())
 
         def do_POST(self):
             self.rfile.read(int(self.headers["Content-Length"]))
@@ -94,6 +96,7 @@ def test_a_reply(server):
     assert model.is_free()
     behaviour["slots"] = [True, True]
     assert not model.is_free()
+    assert model.loaded() == "some-model"
     assert model.complete("s", "u") == "hello"
 
 

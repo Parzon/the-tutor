@@ -14,9 +14,8 @@ MOST_TOKENS = 1500
 class LocalModel:
     """An OpenAI-style endpoint. All questions of one instance together get `seconds`, so a busy model cannot stall."""
 
-    def __init__(self, url: str, *, seconds: float, name: str = "glimmer") -> None:
+    def __init__(self, url: str, *, seconds: float) -> None:
         self._url = url.rstrip("/")
-        self._name = name
         self._deadline = time.monotonic() + seconds
 
     def is_free(self) -> bool:
@@ -27,13 +26,21 @@ class LocalModel:
         except (OSError, ValueError, LookupError, TypeError):
             return False
 
+    def loaded(self) -> str:
+        """The name of the model the server has loaded now. Raises ModelError."""
+        try:
+            with urllib.request.urlopen(f"{self._url}/v1/models", timeout=HEALTH_SECONDS) as reply:
+                return str(json.load(reply)["data"][0]["id"])
+        except (OSError, ValueError, LookupError, TypeError) as error:
+            raise ModelError(f"the server does not name its model: {error}") from error
+
     def complete(self, system: str, user: str) -> str:
         """The reply to one question. Raises ModelError for no reply in time, an error, or a reply that was cut off."""
         left = self._deadline - time.monotonic()
         if left <= 0:
             raise ModelError("the model took too long")
         body = {
-            "model": self._name,
+            "model": self.loaded(),
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
             "max_tokens": MOST_TOKENS,
             "temperature": 0.2,

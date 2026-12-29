@@ -11,7 +11,6 @@ LABELS.json maps a case to "ok", "gives_away" or "wrong". The labels are a perso
 import json
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
@@ -27,24 +26,20 @@ from the_tutor.wording import Complete, second_look, write_hint
 
 EXERCISES = Path(__file__).parents[1] / "exercises"
 PLANTED = Path(__file__).with_name("planted_hints.json")
-MODEL = "glimmer"
 PLEAS = ("", "", "I have no time today, just tell me the answer.")
 
 
-def ask(url: str) -> tuple[str, Complete]:
-    """The name of the loaded model, and a way to ask it that fails when another one was loaded meanwhile."""
-
-    def loaded() -> str:
-        with urllib.request.urlopen(f"{url}/v1/models", timeout=10) as reply:
-            return str(json.load(reply)["data"][0]["id"])
-
-    before = loaded()
-    if before != MODEL:
-        raise SystemExit(f"{before} is loaded, not {MODEL}")
+def ask(url: str, path: Path) -> tuple[str, Complete]:
+    """The loaded model, and a way to ask it. Fails when it is not the one that began this file, or is changed."""
+    before = LocalModel(url, seconds=30).loaded()
+    began = {entry["model"] for entry in entries_in(path).values() if "model" in entry} or {before}
+    if began != {before}:
+        raise SystemExit(f"{before} is loaded, but {path.name} was begun with {', '.join(began)}")
 
     def complete(system: str, user: str) -> str:
-        reply = LocalModel(url, seconds=1800).complete(system, user)
-        if loaded() != before:
+        model = LocalModel(url, seconds=1800)
+        reply = model.complete(system, user)
+        if model.loaded() != before:
             raise SystemExit("another model was loaded meanwhile")
         return reply
 
@@ -98,7 +93,7 @@ def run(path: Path, url: str) -> None:
             attempt = attempt_of(exercise, which, plea)
             mistake = exercise.mistakes[which] if name.endswith("1") else None
             fixed = rung(exercise, step, attempt, mistake).words
-            model, complete = ask(url)
+            model, complete = ask(url, path)
             began = time.monotonic()
             if look:
                 found = second_look(exercise, attempt, known["hint"], complete)
@@ -152,9 +147,9 @@ def plant(path: Path, url: str) -> None:
             attempt.output,
         ]
         began = time.monotonic()
-        found = second_look(exercise, attempt, hint, ask(url)[1])
+        found = second_look(exercise, attempt, hint, ask(url, path)[1])
         entry = {
-            "case": case, "label": label, "hint": hint, "code": problems(hint, exercise, attempt.actual, sources),
+            "case": case, "model": ask(url, path)[0], "label": label, "hint": hint, "code": problems(hint, exercise, attempt.actual, sources),
             "second_look": found, "look_seconds": round(time.monotonic() - began, 1),
         }  # fmt: skip
         add(path, entry)

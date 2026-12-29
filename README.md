@@ -85,7 +85,7 @@ On the home server, 29 December 2026:
 | What | Result |
 |---|---|
 | FSRS-6 | The library gives the intervals and the memory state published in its own tests, and agrees with the formulas written out again on 20 invented histories |
-| Killed with SIGKILL at a random moment, real sandbox | 101 kills in 400 commands: no try, hint or result lost, the record whole after each |
+| Killed with SIGKILL at a random moment, real sandbox (`tools/kill_storm.py`) | 416 kills in 800 commands: no try, hint or result lost, the record whole after each |
 | Rustlings 6.5.0 without network | 91 of 94 fail as given and pass when solved; the other three have nothing to fix for plain rustc |
 | One spoken turn, without speech | 0.08 to 0.10 s |
 
