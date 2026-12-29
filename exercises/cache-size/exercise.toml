@@ -16,3 +16,15 @@ nudge = "Your number fits a model in which every query head has its own partner.
 when = "0.5"
 belief = "One tensor per layer is kept."
 nudge = "You are off by a factor that comes from counting too few tensors. What does an attention step read from earlier tokens?"
+
+[[form]]
+when = ["3.0", "0.375"]
+task = "A small model with 24 layers uses grouped-query attention: 16 query heads, 4 key-value heads, 64 numbers per head, 1 byte per number. How many GiB does its cache take for 65,536 tokens?"
+why = "The cache holds keys and values, never queries: 2 x 24 layers x 4 heads x 64 x 65,536 tokens x 1 byte = 0.75 GiB. The number of query heads does not matter, which is the whole point of grouping. Doubling the context doubles this for every conversation held at once."
+giveaways = ['0\.75', '768 ?MiB']
+[[form]]
+when = ["8192", "65536"]
+title = "How long a conversation fits"
+task = "The cache of a model may take 4 GiB. It has 32 layers and uses grouped-query attention: 32 query heads, 8 key-value heads, 128 numbers per head, 2 bytes per number. How many tokens fit?"
+why = "The cache holds keys and values, never queries: 2 x 32 layers x 8 heads x 128 x 2 bytes = 128 KiB for each token, and 4 GiB hold 32,768 of these. The number of query heads does not matter, which is the whole point of grouping. This is the sum to do before promising a context length."
+giveaways = ['32,?768', '128 ?KiB', '131,?072']

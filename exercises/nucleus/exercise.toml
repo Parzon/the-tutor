@@ -16,3 +16,15 @@ nudge = "You drop the token that crosses p. What would be left when the first to
 when = "2 2"
 belief = "p is only a rough limit."
 nudge = "Add up the shares for the larger p. Do your tokens reach it?"
+
+[[form]]
+when = ["0 2", "1 1"]
+task = "Nucleus sampling (top-p) keeps the most likely tokens until their shares reach p. Here p is 0.5 and then 0.9."
+why = "The nucleus is the smallest set that reaches p, so the token that crosses the line is in it. The first token alone has 0.6, which is enough for 0.5, and 0.9 needs three: 0.6 + 0.25 + 0.1. Leaving the crossing token out would keep nothing at all for the smaller p."
+giveaways = ['\b1 3\b', '\bone\b.*\bthree\b']
+[[form]]
+when = ["a ab", "ab ab"]
+title = "Which tokens are left to draw from"
+task = "Nucleus sampling (top-p) keeps the most likely tokens until their shares reach p. Here p is 0.65 and then 0.75."
+why = "The nucleus is the smallest set that reaches p, so the token that crosses the line is in it. a and b together have 0.7, which is enough for 0.65, and 0.75 needs c as well. Leaving the crossing token out would keep nothing at all whenever the first token alone is above p."
+giveaways = ['\bab abc\b', '\babc\b', '\bb is (kept|in)\b', '\bc is (kept|in)\b']

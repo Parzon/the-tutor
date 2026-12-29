@@ -15,4 +15,14 @@ nudge = "You let the faster task come first in both lists. How would a caller of
 [[mistake]]
 when = "['slow','fast']['slow','fast']"
 belief = "The tasks run one after the other."
-nudge = "You let the slow one finish first. What does the event loop do while the first task sleeps?"
+nudge = "You let them finish in the order in which they began. What does the event loop do while the first task sleeps?"
+
+[[form]]
+when = ["[3,1,2][3,1,2]", "[1,2,3][1,2,3]"]
+title = "Three pages, fetched together"
+giveaways = ['3, ?1, ?2', '1, ?2, ?3']
+[[form]]
+when = ["0 0", "1 1"]
+title = "Which place has b?"
+say = [["You let the faster task come first in both lists.", "You give b the first place in both lists."]]
+giveaways = ['\b1 0\b']

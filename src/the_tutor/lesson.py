@@ -13,7 +13,7 @@ from the_tutor.exercises import Exercise
 from the_tutor.judge import Run, judge, told
 from the_tutor.record import Episode, Record, reviews
 from the_tutor.rules import Hint, RefusedError, Try
-from the_tutor.schedule import NEW_PER_DAY, Choice, choose
+from the_tutor.schedule import NEW_PER_DAY, Choice, choose, next_form
 from the_tutor.wording import ModelError, Worded
 
 Word = Callable[[Exercise, Try, str], Worded]
@@ -80,7 +80,9 @@ class Lesson:
         choice = self.waiting(track=track, more=more)
         if choice is None:
             return None
-        return self._sitting(self.record.open_episode(choice.exercise, self._now(), self.place)), choice
+        tried = sum(1 for e in self.record.episodes() if e.exercise == choice.exercise and e.tries)
+        form = next_form(1 + len(self.catalogue[choice.exercise].others), tried)
+        return self._sitting(self.record.open_episode(choice.exercise, self._now(), self.place, form)), choice
 
     def waiting(self, *, track: str | None = None, more: bool = False) -> Choice | None:
         """What `next` would open."""
@@ -175,4 +177,4 @@ class Lesson:
             raise RefusedError(
                 f"The exercise {episode.exercise} is no longer there. Bring its folder back, or: skip"
             )
-        return Sitting(episode, exercise)
+        return Sitting(episode, exercise.form(episode.form))

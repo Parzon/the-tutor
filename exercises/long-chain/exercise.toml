@@ -16,3 +16,16 @@ nudge = "You expect the chain to be as good as one step. What is the chance that
 when = "0.36 0.72"
 belief = "A second try doubles the chance of the whole run."
 nudge = "Your first number fits. The retry belongs to a step, not to the run. How often does one step fail twice?"
+
+[[form]]
+when = ["0.90 0.99", "0.35 0.70"]
+title = "A pipeline with ten steps"
+task = "Each step of a pipeline works 90% of the time, and all ten must work. The second number lets every step try once more after a failure that it notices. Two decimals each."
+why = "0.9 to the 10th power is 0.35: good steps make a bad chain. With one retry a step fails only when both tries do, 0.1 x 0.1 = 0.01, and 0.99 to the 10th is 0.90. A check that notices failure is worth more than a slightly better model, as long as it really notices."
+giveaways = ['0\.35', '35 ?%', '0?\.99', '0\.01']
+[[form]]
+when = ["0.01 0.00", "0.63 0.27"]
+title = "How often a hundred steps go wrong"
+task = "Each step of an agent works 99% of the time, and all hundred must work. How often does the run fail? The second number lets every step try once more after a failure that it notices. Two decimals each."
+why = "0.99 to the 100th power is 0.37, so 63% of the runs fail: good steps make a bad chain. With one retry a step fails only when both tries do, 0.01 x 0.01 = 0.0001, and then only 1% of the runs fail. A check that notices failure is worth more than a slightly better model, as long as it really notices."
+giveaways = ['0\.63', '63 ?%', '0\.0001', '0\.37', '37 ?%']

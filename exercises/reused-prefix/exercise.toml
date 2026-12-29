@@ -16,3 +16,15 @@ nudge = "You count the words both prompts share. Could the stored work for a wor
 when = "0 8"
 belief = "The whole prompt is reused when the change comes at the end."
 nudge = "Your first number fits. How many words does the second client send that are new?"
+
+[[form]]
+when = ["7 7", "3 8"]
+task = "A server keeps the work it did for the beginning of the last prompt. Two clients send the same words; one puts the date between the rules and the document, the other last. How many words are reused at the second call of each?"
+title = "Where to put the date in a prompt"
+why = "Attention lets each token look at all earlier ones, so the stored work for a token is only valid when everything before it is the same. The changed date throws away the whole document behind it; at the end it costs one word. Put what changes last."
+giveaways = ['\b3 7\b', 'only the rules']
+[[form]]
+when = ["1 1", "5 0"]
+task = "A server keeps the work it did for the beginning of the last prompt. Two clients send the same words; one puts the time first, the other last. How many words must be read anew at the second call of each?"
+giveaways = ['\b5 1\b', '(first|clock) .{0,30}(all|everything|five)', 'only (one|the last)']
+say = [["You count the words both prompts share.", "You read anew only what differs."], ["0 7", "5 1"]]

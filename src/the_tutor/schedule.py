@@ -42,6 +42,11 @@ class Choice:
     due: date | None
 
 
+def next_form(forms: int, times_tried: int) -> int:
+    """Which form of an exercise to give now, counted from 1: they take turns, so none comes twice in a row."""
+    return 1 + times_tried % forms
+
+
 def make_scheduler() -> Scheduler:
     """FSRS-6 with its published weights and 90% wanted recall. No steps of minutes: this is a daily habit."""
     return Scheduler(learning_steps=(), relearning_steps=(), enable_fuzzing=False)

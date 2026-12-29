@@ -16,3 +16,16 @@ nudge = "You use the rule from algebra. Work out the first bracket alone: is the
 when = "0.0 0.0"
 belief = "Small numbers always vanish beside large ones."
 nudge = "You let the small number vanish twice. In the second sum, what is the size of the running total when it arrives?"
+
+[[form]]
+when = ["3.0 3.0", "0.0 0.0"]
+question = "How far apart are neighbouring floating-point numbers near 2**60? And what becomes of a 3.0 that is added there?"
+why = "Near 2**60 neighbouring doubles are 256 apart, so adding 3 is rounded away. Taking the large number off first leaves room for the 3. Addition of floats is not associative, so a sum split up another way, as a GPU does with another batch size, ends in other last bits, and now and then in another most likely token."
+say = [["math.ulp(1e16)", "math.ulp(2.0**60)"], ["Work out the first bracket alone", "Stop the first loop after two steps"]]
+giveaways = ['0\.0 3\.0']
+[[form]]
+when = ["7.0 7.0", "0.0 0.0"]
+question = "How far apart are neighbouring floating-point numbers near 1e20? And what becomes of a 7.0 that is added there?"
+why = "Near 1e20 neighbouring doubles are 16384 apart, so adding 7 is rounded away. Taking the large numbers together first leaves room for the 7. Addition of floats is not associative, so a sum split up another way, as a GPU does with another batch size, ends in other last bits, and now and then in another most likely token."
+say = [["math.ulp(1e16)", "math.ulp(1e20)"], ["the first bracket", "the bracket on the right"], ["In the second sum", "In the first sum"]]
+giveaways = ['7\.0 0\.0']

@@ -16,3 +16,18 @@ nudge = "You keep all three. What do `1 == 1.0` and `hash(1) == hash(1.0)` say?"
 when = "{1.0:'c'}"
 belief = "Setting an existing key replaces the key and the value."
 nudge = "You let the last entry win completely. When you write d[k] = v for a k that is there already, what does the dictionary store again?"
+
+[[form]]
+when = ["3 int none", "1 float zero"]
+task = "Three entries are written into a dictionary. Printed are how many it holds, the type of the first key, and what lies under 0."
+title = "Three keys for a shelf"
+giveaways = ['1 int', 'type .{0,20}\bint\b', '\bzero\b']
+[[form]]
+when = ["['int','bool','float','int']", "['bool','int']"]
+title = "Four things in a set"
+task = "Four things are put into a set. Printed are the types of those that are in it, the smallest first."
+question = "What must two things have in common so that a set takes them for one? And when it does, which of the two is in the set afterwards?"
+pointer = "See 'Set types' in the library reference. Then try what happens to a set when something equal to one of its things is added."
+why = "Two things are the same to a set when they are equal and have the same hash. True and 1 are, and so are 2.0 and 2. What was there first stays; adding an equal thing changes nothing. The same happens silently in caches keyed by mixed numbers."
+say = [["Keys of different types are different keys.", "Things of different types are different things."], ["Setting an existing key replaces the key and the value.", "Adding an equal thing replaces the old one."], ["You keep all three.", "You keep all four."], ["You let the last entry win completely. When you write d[k] = v for a k that is there already, what does the dictionary store again?", "You let the later one win. When you add something equal to what is there already, what does the set have to do?"]]
+giveaways = ["'int', ?'float'", 'int(eger)? and (a )?float', 'keeps? the first', 'first (one )?stays']
