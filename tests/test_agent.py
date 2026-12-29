@@ -103,6 +103,8 @@ def test_a_number_alone_counts_only_when_asked():
         ("Hint!", "hint"),
         ("What is due today?", "due"),
         ("Quiz me", "begin"),
+        ("Ask the tutor to quiz me", "begin"),
+        ("Hey tutor, what is due today?", "due"),
         ("let's start a review", "begin"),
         ("skip this one", "skip"),
         ("say that again", "repeat"),
@@ -134,6 +136,13 @@ def test_a_spoken_review(say, clock):
     say("stop")
     clock.later(days=1)
     assert "One spoken question is due" in say("what's due")
+
+
+def test_a_command_in_other_words_comes_through_the_request(say):
+    out = io.StringIO()
+    asked = {"request": "Quiz me", "said": "I feel like learning something"}
+    agent.answer(io.StringIO(json.dumps(asked)), out, say.lesson)
+    assert "When does it look up" in out.getvalue()
 
 
 def test_the_voice_and_the_desk_do_not_disturb_each_other(say, record, catalogue, clock):

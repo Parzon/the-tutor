@@ -22,10 +22,12 @@ def answer(source: TextIO, target: TextIO, lesson: Lesson) -> int:
     """Read one request, do it, write the reply. Raises RefusedError, for standard error, when it is not a request."""
     try:
         request = json.load(source)
-        said = str(request.get("said") or request.get("request") or "").strip()
+        said, wanted = (str(request.get(key) or "").strip() for key in ("said", "request"))
     except (ValueError, AttributeError) as error:
         raise RefusedError("The request is not a JSON object.") from error
     try:
+        if speech.command(said) is None and speech.command(wanted) is not None:
+            said = wanted  # the orchestrator understood a command that was said in other words
         spoken, shown = turn(said, lesson)
     except RefusedError as refusal:
         spoken, shown = str(refusal), ""

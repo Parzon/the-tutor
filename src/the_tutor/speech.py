@@ -59,6 +59,7 @@ FILLERS = frozenset(
         "around",
     ]
 )
+ADDRESS = r"^(?:hey |ask |tell |let )?(?:the |my )?tutor (?:to )?(?=\w)"
 POLITE = r"(?:please |can you |could you |okay |ok |so )*"
 COMMANDS = {
     "hint": rf"{POLITE}(?:give me |i need |i want )?(?:a |an |the |one |another |next )*(?:hint|clue)(?: please)?",
@@ -81,7 +82,7 @@ def tidy(text: str) -> str:
 def command(text: str) -> str | None:
     """The command that is the whole of what was said, or None."""
     said = tidy(text)
-    said = said.replace(",", "")
+    said = re.sub(ADDRESS, "", said.replace(",", ""))
     return next((name for name, pattern in COMMANDS.items() if re.fullmatch(pattern, said)), None)
 
 
