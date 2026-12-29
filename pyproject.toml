@@ -1,0 +1,51 @@
+[project]
+name = "the-tutor"
+version = "0.1.0"
+description = "A terminal tutor that makes you try first, gives hints one step at a time and brings things back before you forget them"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
+
+[dependency-groups]
+dev = ["ruff==0.17.8", "mypy==2.5.0", "pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/the_tutor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:cacheprovider"
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+disallow_untyped_defs = true
+warn_unreachable = true
+warn_redundant_casts = true
+ignore_missing_imports = true
+cache_dir = "/dev/null"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+cache-dir = "/tmp/ruff-cache"
+
+[tool.ruff.lint]
+# F, E: errors. I: import order. N: names. B: likely bugs. UP: current syntax. C90, PLR: size and complexity.
+# BLE, S110: swallowed errors. DTZ: naive datetimes. ERA: commented-out code. T20: stray prints. RUF, SIM, RET: simpler forms.
+select = ["F", "E", "W", "I", "N", "B", "UP", "C90", "PLR0911", "PLR0912", "PLR0915", "BLE", "S110", "S113", "S608", "DTZ", "ERA", "T20", "SIM", "RET"]
+ignore = ["E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "PLR", "C90", "N806", "E741", "ERA", "BLE", "SIM"]
+"src/*/__main__.py" = ["T20"]
+"src/*/cli.py" = ["T20"]

@@ -1,0 +1,32 @@
+#!/bin/sh
+# The one command that decides whether this code is good. Same command on a Mac, in the
+# sandbox, before a merge and in CI.   ./check        everything
+#                                      ./check lint   style, types, architecture page, secrets (no tests)
+#                                      ./check fix    apply the automatic fixes
+set -eu
+cd "$(dirname "$0")"
+export PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}"      # for tests that start the program as a process
+run() { if command -v "$1" >/dev/null 2>&1; then "$@"; else uv run --quiet --group dev "$@"; fi; }
+
+lint() {
+  run ruff format --check --quiet . || { echo "formatting differs: run ./check fix"; return 1; }
+  run ruff check --quiet .
+  run mypy --no-error-summary src
+  # the architecture page must name every module, so it cannot drift from the code
+  missing=$(find src -name '*.py' ! -name '__init__.py' | while read -r f; do
+    m=$(basename "$f" .py); grep -q "\`$m\`" docs/architecture.md || echo "$m"; done)
+  [ -z "$missing" ] || { echo "docs/architecture.md, Level 3, does not list: $missing"; return 1; }
+  # secrets and personal addresses; the pattern list is short on purpose, to be read by a person
+  if grep -rInE --exclude-dir=.git --exclude-dir=.venv --exclude=check \
+      'sk-ant-[A-Za-z0-9]|sk-[A-Za-z0-9]{32}|gh[pousr]_[A-Za-z0-9]{30}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|[A-Za-z0-9._-]+@(gmail|yahoo|outlook|icloud)\.com' .; then
+    echo "a secret or a personal address is in the files above"; return 1
+  fi
+}
+
+case "${1:-all}" in
+  lint) lint ;;
+  test) run pytest -q ;;
+  fix)  run ruff check --fix --quiet . || true; run ruff format --quiet . ;;
+  all)  lint; run pytest -q ;;
+  *)    sed -n '2,6p' "$0"; exit 2 ;;
+esac
