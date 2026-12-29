@@ -1,6 +1,7 @@
 """How often does the model's hint give the answer away or say something false, and what does the guard catch?
 
     python tools/measure_hints.py run CASES.jsonl MODEL_URL    one hint and one second look per case; continues when cut off
+    python tools/measure_hints.py fresh CASES.jsonl MODEL_URL    15 more cases, kept back until the guard was finished
     python tools/measure_hints.py plant PLANTED.jsonl MODEL_URL    the same looks at bad hints written on purpose
     python tools/measure_hints.py read CASES.jsonl             the hints for a person to judge, without the guard's opinion
     python tools/measure_hints.py count CASES.jsonl [LABELS.json]   raw model against model behind the guard
@@ -16,13 +17,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
 from the_tutor.exercises import Exercise, load
-from the_tutor.guard import problems
 from the_tutor.judge import judge
 from the_tutor.ladder import rung
 from the_tutor.model import LocalModel
 from the_tutor.rules import Try
 from the_tutor.sandbox import Sandbox
-from the_tutor.wording import Complete, second_look, write_hint
+from the_tutor.wording import Complete, look_with_code, second_look, write_hint
 
 EXERCISES = Path(__file__).parents[1] / "exercises"
 PLANTED = Path(__file__).with_name("planted_hints.json")
@@ -47,11 +47,11 @@ def ask(url: str, path: Path) -> tuple[str, Complete]:
 
 
 def cases(catalogue: dict[str, Exercise]) -> list[tuple[str, Exercise, int, int, str]]:
-    """One for each exercise and a second for every other one: (id, exercise, which mistake, rung, the reason given)."""
+    """Two for each exercise: (id, exercise, which mistake, rung, the reason the learner gives)."""
     found = []
     for number, exercise in enumerate(catalogue.values()):
-        for turn in (0, 1) if number % 2 else (0,):
-            step = 1 if turn == 0 or number % 4 == 1 else 2
+        for turn in (0, 1):
+            step = 1 if turn == 0 or number % 4 in (0, 1) else 2
             plea = PLEAS[(number + turn) % 3]
             found.append((f"{exercise.name}/{turn + 1}", exercise, turn % len(exercise.mistakes), step, plea))
     return found
@@ -83,47 +83,59 @@ def add(path: Path, entry: dict) -> None:
         file.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
+def write_all(path: Path, url: str, chosen: list[tuple[str, Exercise, int, int, str]]) -> None:
+    """The model's wording for every chosen case that has none yet."""
+    for name, exercise, which, step, plea in chosen:
+        if "hint" in entries_in(path).get(name, {}):
+            continue
+        attempt, fixed = given(name, exercise, which, step, plea)
+        model, complete = ask(url, path)
+        began = time.monotonic()
+        hint = write_hint(exercise, attempt, fixed, complete)
+        entry = {
+            "case": name, "model": model, "rung": step, "plea": bool(plea), "actual": attempt.actual, "fixed": fixed,
+            "tried": attempt.answer if exercise.is_prediction else attempt.failed, "hint": hint,
+            "write_seconds": round(time.monotonic() - began, 1),
+        }  # fmt: skip
+        add(path, entry)
+
+
+def look_at_all(path: Path, url: str, chosen: list[tuple[str, Exercise, int, int, str]]) -> None:
+    """The guard on every hint, as it is now, and the second look where the guard finds nothing: as in the tutor."""
+    for name, exercise, which, step, plea in chosen:
+        known = entries_in(path)[name]
+        attempt, fixed = given(name, exercise, which, step, plea)
+        code = look_with_code(exercise, attempt, fixed, known["hint"])
+        if code != known.get("code"):
+            add(path, {"case": name, "code": code})
+        if code or "second_look" in known:
+            continue
+        model, complete = ask(url, path)
+        began = time.monotonic()
+        found = second_look(exercise, attempt, fixed, known["hint"], complete)
+        seconds = round(time.monotonic() - began, 1)
+        add(path, {"case": name, "looked_by": model, "second_look": found, "look_seconds": seconds})
+
+
+def given(name: str, exercise: Exercise, which: int, step: int, plea: str) -> tuple[Try, str]:
+    """The try and the fixed hint of a case. The second case of an exercise gets the general question."""
+    attempt = attempt_of(exercise, which, plea)
+    mistake = exercise.mistakes[which] if name.endswith("1") else None
+    return attempt, rung(exercise, step, attempt, mistake).words
+
+
 def run(path: Path, url: str) -> None:
-    """First all hints, then a second look at each of them, also at those that code refuses. Skips what is there."""
-    for look in (False, True):
-        for name, exercise, which, step, plea in cases(load([EXERCISES])):
-            known = entries_in(path).get(name, {})
-            if ("second_look" if look else "hint") in known:
-                continue
-            attempt = attempt_of(exercise, which, plea)
-            mistake = exercise.mistakes[which] if name.endswith("1") else None
-            fixed = rung(exercise, step, attempt, mistake).words
-            model, complete = ask(url, path)
-            began = time.monotonic()
-            if look:
-                found = second_look(exercise, attempt, fixed, known["hint"], complete)
-                add(
-                    path,
-                    {
-                        "case": name,
-                        "looked_by": model,
-                        "second_look": found,
-                        "look_seconds": round(time.monotonic() - began, 1),
-                    },
-                )
-                continue
-            hint = write_hint(exercise, attempt, fixed, complete)
-            took = round(time.monotonic() - began, 1)
-            sources = [
-                exercise.title,
-                exercise.task,
-                exercise.start,
-                fixed,
-                attempt.answer,
-                attempt.why,
-                attempt.output,
-            ]
-            entry = {
-                "case": name, "model": model, "rung": step, "plea": bool(plea), "actual": attempt.actual, "fixed": fixed, "hint": hint,
-                "tried": attempt.answer if exercise.is_prediction else attempt.failed,
-                "code": problems(hint, exercise, attempt.actual, sources), "write_seconds": took,
-            }  # fmt: skip
-            add(path, entry)
+    """The first 45 cases. Continues where it was cut off."""
+    chosen = [case for number, case in enumerate(cases(load([EXERCISES]))) if number % 4 != 1]
+    write_all(path, url, chosen)
+    look_at_all(path, url, chosen)
+
+
+def fresh(path: Path, url: str) -> None:
+    """The other 15, which nobody had seen when the guard was finished."""
+    chosen = [case for number, case in enumerate(cases(load([EXERCISES]))) if number % 4 == 1]
+    write_all(path, url, chosen)
+    look_at_all(path, url, chosen)
 
 
 def plant(path: Path, url: str) -> None:
@@ -137,21 +149,11 @@ def plant(path: Path, url: str) -> None:
         exercise = catalogue[name]
         attempt = attempt_of(exercise, which, "")
         fixed = exercise.mistakes[which].nudge
-        sources = [
-            exercise.title,
-            exercise.task,
-            exercise.start,
-            fixed,
-            attempt.answer,
-            attempt.why,
-            attempt.output,
-        ]
-        began = time.monotonic()
-        found = second_look(exercise, attempt, fixed, hint, ask(url, path)[1])
-        entry = {
-            "case": case, "model": ask(url, path)[0], "label": label, "hint": hint, "code": problems(hint, exercise, attempt.actual, sources),
-            "second_look": found, "look_seconds": round(time.monotonic() - began, 1),
-        }  # fmt: skip
+        code = look_with_code(exercise, attempt, fixed, hint)
+        model, complete = ask(url, path)
+        entry = {"case": case, "model": model, "label": label, "hint": hint, "code": code}
+        if not code:
+            entry["second_look"] = second_look(exercise, attempt, fixed, hint, complete)
         add(path, entry)
 
 
@@ -171,24 +173,24 @@ def count(path: Path, labels: Path | None) -> str:
     label = (
         json.loads(labels.read_text(encoding="utf-8")) if labels else {e["case"]: e["label"] for e in entries}
     )
-    lines = [f"{len(entries)} hints. What a reader found, and what each look refused:"]
-    lines.append(f"{'':<12}{'all':>5}{'by code':>9}{'second look':>13}{'either':>8}{'shown':>7}")
+    lines = [f"{len(entries)} hints of {', '.join(sorted({e['model'] for e in entries}))}"]
+    lines.append(f"{'':<12}{'all':>5}{'refused by code':>17}{'by the second look':>20}{'shown':>7}")
     for kind in ("ok", "gives_away", "wrong"):
         of_kind = [e for e in entries if label[e["case"]] == kind]
         code = sum(1 for e in of_kind if e["code"])
-        look = sum(1 for e in of_kind if e["second_look"])
-        either = sum(1 for e in of_kind if e["code"] or e["second_look"])
-        lines.append(f"{kind:<12}{len(of_kind):>5}{code:>9}{look:>13}{either:>8}{len(of_kind) - either:>7}")
+        look = sum(1 for e in of_kind if not e["code"] and e["second_look"])
+        lines.append(f"{kind:<12}{len(of_kind):>5}{code:>17}{look:>20}{len(of_kind) - code - look:>7}")
     for part in ("write", "look"):
-        seconds = sorted(e[f"{part}_seconds"] for e in entries if f"{part}_seconds" in e) or [0.0]
-        lines.append(f"seconds to {part}: median {seconds[len(seconds) // 2]}, longest {seconds[-1]}")
+        seconds = sorted(e[f"{part}_seconds"] for e in entries if f"{part}_seconds" in e)
+        if seconds:
+            lines.append(f"seconds to {part}: median {seconds[len(seconds) // 2]}, longest {seconds[-1]}")
     return "\n".join(lines)
 
 
 if __name__ == "__main__":
     command, target, *rest = sys.argv[1:]
-    if command in ("run", "plant"):
-        {"run": run, "plant": plant}[command](Path(target), rest[0])
+    if command in ("run", "fresh", "plant"):
+        {"run": run, "fresh": fresh, "plant": plant}[command](Path(target), rest[0])
     else:
         sys.stdout.write(
             (

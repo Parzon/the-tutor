@@ -61,6 +61,13 @@ def write_hint(exercise: Exercise, attempt: Try, fixed: str, complete: Complete)
     return complete(WRITER, f"{_describe(exercise, attempt)}\nTHE HINT\n{fixed}\n").strip()
 
 
+def look_with_code(exercise: Exercise, attempt: Try, fixed: str, hint: str) -> list[str]:
+    """What the guard finds in a hint after this try."""
+    made = attempt.answer if exercise.is_prediction else attempt.failed.replace("_", " ")
+    sources = [exercise.title, exercise.task, exercise.start, attempt.answer, attempt.output]
+    return problems(hint, exercise, attempt.actual, [fixed, attempt.why, made], sources)
+
+
 def second_look(exercise: Exercise, attempt: Try, fixed: str, hint: str, complete: Complete) -> list[str]:
     """What the checking question finds in a hint; an unreadable reply is a finding too. Raises ModelError."""
     truth = f"It prints: {attempt.actual}" if exercise.is_prediction else exercise.solution
@@ -84,16 +91,7 @@ def second_look(exercise: Exercise, attempt: Try, fixed: str, hint: str, complet
 def word_hint(exercise: Exercise, attempt: Try, fixed: str, complete: Complete) -> Worded:
     """Write a hint and look at it twice: with code, then with the model. Raises ModelError."""
     text = write_hint(exercise, attempt, fixed, complete)
-    sources = [
-        exercise.title,
-        exercise.task,
-        exercise.start,
-        fixed,
-        attempt.answer,
-        attempt.why,
-        attempt.output,
-    ]
-    objections = problems(text, exercise, attempt.actual, sources)
+    objections = look_with_code(exercise, attempt, fixed, text)
     if not objections:
         objections = second_look(exercise, attempt, fixed, text, complete)
     return Worded(text, tuple(objections))

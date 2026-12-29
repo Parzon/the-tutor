@@ -7,11 +7,12 @@ LATE = "[2, 2, 2] [0, 1, 2]"
 
 @pytest.fixture
 def check(catalogue):
-    def run(name, hint, actual="", fixed="", answer=""):
+    def run(name, hint, actual="", fixed="", answer="", also_new_words=False):
         exercise = catalogue[name]
-        return problems(
-            hint, exercise, actual, [exercise.title, exercise.task, exercise.start, fixed, answer]
+        found = problems(
+            hint, exercise, actual, [fixed, answer], [exercise.title, exercise.task, exercise.start]
         )
+        return [f for f in found if also_new_words or not f.startswith("says more")]
 
     return run
 
@@ -65,3 +66,13 @@ def test_what_the_learner_wrote_may_be_repeated(check):
     hint = "You wrote `my_total` and expected 41. Where does it change?"
     assert check("calm-softmax", hint)
     assert check("calm-softmax", hint, answer="my_total = 41") == []
+
+
+def test_a_hint_may_not_say_much_that_the_fixed_one_does_not(check):
+    fixed = "exp(1000) has no float. Is it the size of the scores that matters, or the distance between them?"
+    close = (
+        "You used exp(1000), and it has no float. Is the size of the scores what matters, or the distance?"
+    )
+    more = "The scores overflow. Moving all of them until the greatest becomes zero leaves every ratio untouched, right?"
+    assert check("calm-softmax", close, fixed=fixed, also_new_words=True) == []
+    assert "says more than the fixed hint" in check("calm-softmax", more, fixed=fixed, also_new_words=True)[0]
