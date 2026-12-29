@@ -58,7 +58,7 @@ def essence(code: str, language: str) -> str:
             ) from error
     if language == "rust":
         return "".join(re.sub(r"//[^\n]*|/\*.*?\*/", " ", code, flags=re.DOTALL).split())
-    return " ".join(code.split())
+    return " ".join(code.lower().split()) if language == "speech" else " ".join(code.split())
 
 
 def check_try(
@@ -66,7 +66,8 @@ def check_try(
 ) -> None:
     """Raise RefusedError unless this is a real, new, committed try.
 
-    `start` is the code the exercise began with, or "" for a prediction; `language` is "python", "rust" or "text".
+    `start` is the code the exercise began with, or "" for a prediction; `language` is
+    "python", "rust", "text" for a written prediction (which needs a reason) or "speech".
     """
     if sure is None:
         raise RefusedError("Say how sure you are, from 0 to 100, before the answer is judged.")
@@ -107,10 +108,10 @@ def next_rung(tries: Sequence[Try], hints: Sequence[Hint]) -> int:
     return len(hints) + 1
 
 
-def grade(tries: Sequence[Try], hints: Sequence[Hint], *, is_prediction: bool) -> int | None:
+def grade(tries: Sequence[Try], hints: Sequence[Hint], *, is_code: bool) -> int | None:
     """What this exercise is worth to the scheduler, or None when nothing was tried.
 
-    Only what was done without help counts. A second prediction is no recall, because the first one was marked wrong;
+    Only what was done without help counts. A second answer is no recall, because the first one was marked wrong;
     code that needed several runs and no hint is recall with effort.
     """
     if not tries:
@@ -120,7 +121,7 @@ def grade(tries: Sequence[Try], hints: Sequence[Hint], *, is_prediction: bool) -
         return AGAIN
     if len(tries) == 1:
         return GOOD if tries[0].sure >= GUESS else HARD
-    return AGAIN if is_prediction else HARD
+    return HARD if is_code else AGAIN
 
 
 def is_exhibit(attempt: Try) -> bool:

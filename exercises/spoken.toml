@@ -1,0 +1,242 @@
+# Questions for the voice. Each has an answer that a few words decide: `right` must match and `wrong` must not.
+# An answer that fits neither, or both, is asked for again and not counted. `task` is what is asked.
+
+[name-lookup]
+title = "When a function looks up a name"
+task = "A Python function uses a variable from outside. When does it look up the value?"
+question = "Think of functions made in a loop that are called after the loop. Which value do they see?"
+pointer = "The Python F A Q has an entry about lambdas in a loop."
+link = "https://docs.python.org/3/faq/programming.html"
+example = "In the same way, a method finds an attribute of self at the time it runs, so changing the attribute later changes what the method does."
+right = '(call|run|execut|invok|used|late)'
+wrong = '(defin|creat|made|written|declar|compil|early)'
+answer = "When it is called, not when it is made."
+why = "That is why functions made in a loop all see the last value of the loop variable."
+
+[cache-contents]
+title = "What the cache of a language model holds"
+task = "Which two tensors does a language model keep for each earlier token, so that it need not compute them again?"
+question = "A new token asks something of the earlier ones. What does it have to find there, and what does it bring along itself?"
+pointer = "Section three of Attention Is All You Need names the three parts."
+link = "https://arxiv.org/abs/1706.03762"
+example = "In a library the labels on the shelves and the books stay. Only the question changes with each visitor."
+right = '\bkeys?\b.*\bvalues?\b|\bvalues?\b.*\bkeys?\b'
+wrong = '\bquer(y|ies)\b'
+answer = "The keys and the values. The query belongs to the new token only."
+why = "Its size grows with the length of the text, the number of layers and the number of key and value heads."
+
+[prompt-order]
+title = "Where changing words belong in a prompt"
+task = "Your server reuses the work for the beginning of a prompt. Where do you put the part that changes with every request?"
+question = "If one word near the front is different, how much of the stored work after it is still valid?"
+pointer = "Look at a page on prefix caching."
+link = "https://docs.vllm.ai/en/latest/design/prefix_caching.html"
+example = "A letter template keeps the same first pages for everyone, and only the last page is printed anew."
+right = '\b(end|last|back|bottom|after)\b'
+wrong = '\b(start|beginning|front|first|top|middle)\b'
+answer = "At the end."
+why = "Only an unchanged beginning can be reused, because every token depends on all the ones before it."
+
+[retry-what]
+title = "What makes a retry safe"
+task = "You want to send a request again because no answer came. What property must the operation have so that doing it twice does no harm?"
+question = "Think of adding ten to an account, and of setting an account to ten. Which of the two may run twice?"
+pointer = "The Amazon Builders' Library has an article on making retries safe."
+link = "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+example = "Pressing the button of a lift twice brings one lift. Ordering a pizza twice brings two."
+right = 'idempoten|item ?potent|same (effect|result)'
+wrong = '\b(atomic|fast|asynchronous|stateless)\b'
+answer = "It must be idempotent: doing it again has the same effect as doing it once."
+why = "A key for each message, and a database that refuses the second one, give you this."
+
+[base-rate]
+title = "A good filter for a rare thing"
+task = "A filter is right ninety-five percent of the time, and one request in a hundred is bad. Are most of the requests it blocks good or bad?"
+question = "Count ten thousand requests. How many good ones are there, and how many of those are blocked by mistake?"
+pointer = "This is called the base rate fallacy."
+link = "https://en.wikipedia.org/wiki/Base_rate_fallacy"
+example = "A smoke alarm that goes off by mistake once a month rings far more often for toast than for fire."
+right = '\b(good|harmless|fine|innocent|false alarms?)\b'
+wrong = '\b(bad|harmful|malicious)\b'
+answer = "Most of them are good. About one blocked request in six is really bad."
+why = "There are so many more good requests that five percent of them outnumber the bad ones."
+
+[lora-merge]
+title = "Serving an adapter for free"
+task = "A LoRA adapter has been trained. What can you do with it so that serving costs no more than the original model?"
+question = "The adapter is a product of two matrices, and it is added to the output of a third one. Do these have to stay apart?"
+pointer = "Section four of the LoRA paper says it in one paragraph."
+link = "https://arxiv.org/abs/2106.09685"
+example = "Two price changes in a row can be written as one, and nobody at the till has to do two sums."
+right = '\b(merg|add(ed|ing)? (it|them|the)|fold|fus|combin|bak)'
+wrong = '\b(quanti|prun|distil|cach|remov|unload)'
+answer = "Merge it: add the product of its two matrices, with its scale, to the frozen weights."
+why = "Everything in it is linear, so the merged matrix is the same function."
+
+[loss-shift]
+title = "What a score predicts"
+task = "A language model has read tokens one to ten. The scores it gives now are about which token?"
+question = "If the scores were about a token it has already read, what would there be to learn?"
+pointer = "The language modelling chapter of the Hugging Face course says how labels are lined up."
+link = "https://huggingface.co/learn/llm-course/chapter7/6"
+example = "A weather forecast made on Monday evening is judged by the weather of Tuesday."
+right = '\b(eleven|eleventh|11(th)?|next|following)\b'
+wrong = '\b(ten|tenth|10(th)?|nine|ninth|last|current|same)\b'
+answer = "The eleventh, the next one."
+why = "So the labels are shifted by one. Forget it, and the model learns to copy while the loss looks wonderful."
+
+[softmax-shift]
+title = "What softmax does not notice"
+task = "You add the same number to every score before softmax. What happens to the shares?"
+question = "Write the exponential of a sum as a product. What can you then take out of every term?"
+pointer = "Look for the exp normalize trick."
+link = "https://timvieira.github.io/blog/post/2014/02/11/exp-normalize-trick/"
+example = "If everybody in a race starts one minute later, the order and the gaps stay as they are."
+right = '\b(nothing|same|unchanged|stay|not change|no change|don.?t change|doesn.?t change|remain)'
+wrong = '\b(increase|decrease|grow|shrink|sharper|flatter|larger|smaller|bigger)'
+answer = "Nothing. They stay the same."
+why = "That is why you may take off the largest score first, and nothing overflows."
+
+[temperature-up]
+title = "Turning the temperature up"
+task = "You raise the sampling temperature. Does the distribution get flatter or sharper?"
+question = "The scores are divided by the temperature. What happens to the distance between them?"
+pointer = "Any text on softmax with temperature has the formula."
+link = "https://en.wikipedia.org/wiki/Softmax_function"
+example = "Seen from far away, the difference in height between two hills gets small."
+right = '\b(flat|even|uniform|random|spread|wider|smooth)'
+wrong = '\b(sharp|peak|narrow|pointed|greedy|confident|certain)'
+answer = "Flatter. The shares move closer together."
+why = "At temperature zero only the most likely token is left."
+
+[kappa-why]
+title = "Agreement that means little"
+task = "Two judges agree on ninety percent of the answers, and both nearly always say good. Which number tells you whether that is better than luck?"
+question = "What would you subtract from the ninety percent before you are impressed?"
+pointer = "It carries the name of Jacob, the psychologist who proposed it in nineteen sixty."
+link = "https://en.wikipedia.org/wiki/Cohen%27s_kappa"
+example = "Two people who both always bet on the favourite agree every time, and neither knows anything about horses."
+right = '\b(kappa|cap+a|krippendorff)'
+wrong = '\b(accuracy|precision|recall|f ?(1|one)|correlation|perplexity)\b'
+answer = "Cohen's kappa: agreement above chance, divided by the most there could be above chance."
+why = "With ninety percent good on both sides, luck alone gives eighty-two percent."
+
+[atomic-file]
+title = "Replacing a file safely"
+task = "You write the new contents to a temporary file. Which last step puts it in place so that nobody ever sees half a file?"
+question = "Which operation of the file system happens as a whole or not at all?"
+pointer = "See what Python promises for os dot replace."
+link = "https://docs.python.org/3/library/os.html#os.replace"
+example = "A shop paints its new sign in the back room and swaps the two signs at night."
+right = '\b(renam|replac|swap|mov(e|ing))'
+wrong = '\b(copy|copies|copying|append|overwrit|delet)'
+answer = "Rename it over the old file, in the same folder."
+why = "Bring the contents to the disk first, or a power cut can leave you a new name on nothing."
+
+[utf8-cut]
+title = "A letter cut in half"
+task = "Bytes arrive in chunks from a model server. When is it safe to decode them as text: per chunk, or per complete line?"
+question = "How many bytes can one letter have, and does the network care where they are cut?"
+pointer = "The page on server-sent events describes where a line ends."
+link = "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+example = "You read a telegram aloud once the sentence is there, not after every beep."
+right = '\blines?\b'
+wrong = '\b(chunks?|every byte|each byte|any time|always)\b'
+answer = "Per complete line. A line break is never part of another letter."
+why = "Clients that decode each chunk fail on the first letter of two bytes that falls on a border."
+
+[gather-order]
+title = "The order of gathered results"
+task = "You start three coroutines with asyncio gather. In which order do you get their results?"
+question = "How would you know which result belongs to which call?"
+pointer = "The documentation of gather says it in one sentence."
+link = "https://docs.python.org/3/library/asyncio-task.html#asyncio.gather"
+example = "A waiter brings each guest what that guest ordered, whatever the kitchen finished first."
+right = '\b(pass|given|gave|argument|input|same order|order (that |in which )?(i|you|they were)|submitted|listed|start)'
+wrong = '\b(finish|complet|done|fast|random|quick)'
+answer = "In the order in which you passed them, whatever finishes first."
+why = "If you want them as they come, use as completed or a queue."
+
+[super-means]
+title = "Where super leads"
+task = "In a family with multiple inheritance, super does not simply mean the parent class. What does it follow instead?"
+question = "Whose list decides, and where does Python keep that list?"
+pointer = "Raymond Hettinger's article is called: Python's super considered super."
+link = "https://docs.python.org/3/library/functions.html#super"
+example = "In a relay race you hand over to the next runner on the list, not to your own trainer."
+right = '\b(resolution order|m\.? ?r\.? ?o\b|order of the (object|instance)|lineari[sz])'
+wrong = '\b(base class|first parent|depth first|alphabet)'
+answer = "The method resolution order of the object."
+why = "So a class can hand over to a sibling it has never heard of."
+
+[data-descriptor]
+title = "Property against instance"
+task = "A class has a property, and the instance has an entry of the same name in its dictionary. Which one wins?"
+question = "What would a property be good for if any entry could hide it?"
+pointer = "The descriptor guide lists the order of precedence."
+link = "https://docs.python.org/3/howto/descriptor.html"
+example = "The house rules on the wall hold even if a guest brings a note of his own."
+right = '\b(property|class|descriptor)\b'
+wrong = '\b(instance|dictionary|entry|object)\b'
+answer = "The property. It defines set, which makes it a data descriptor."
+why = "A plain function has only get, and loses. Cached property lives from that."
+
+[float-order]
+title = "The seed of nondeterminism"
+task = "At temperature zero a model sometimes answers differently when the batch changes. Which property that ordinary addition has is missing for floating-point numbers?"
+question = "Is a plus b, plus c, always the same as a, plus b plus c?"
+pointer = "The Python tutorial has a chapter on the limits of floating point."
+link = "https://docs.python.org/3/tutorial/floatingpoint.html"
+example = "Rounding every item on a bill, or only the total, can give two different sums."
+right = 'associat'
+wrong = '\b(commut|distribut|precision|linear)'
+answer = "It is not associative: the order of adding changes the last bits."
+why = "Another batch size splits the sums differently, and now and then another token comes out on top."
+
+[speculative-quality]
+title = "A bad helper"
+task = "In speculative decoding the small model guesses badly. What do you lose: quality or speed?"
+question = "What happens to a guess that the large model does not support?"
+pointer = "The paper by Leviathan and others proves it in its appendix."
+link = "https://arxiv.org/abs/2211.17192"
+example = "A clumsy assistant whose every letter you check costs you time, and the letters are still yours."
+right = '\b(speed|time|latency|throughput|slow|fast)'
+wrong = '\b(quality|accura|correct|worse answers)'
+answer = "Only speed. The result still follows the large model exactly."
+why = "Rejected guesses are drawn again from what the small model missed."
+
+[chain-errors]
+title = "Twenty steps in a row"
+task = "Each step of an agent works ninety-five times in a hundred. Twenty steps must all work. About how often does the whole run succeed, in percent?"
+question = "Every step takes away one twentieth of what is left. Is that adding or multiplying?"
+pointer = "It is the arithmetic of parts in series."
+link = "https://en.wikipedia.org/wiki/Series_and_parallel_circuits"
+example = "Half of the travellers get out at each of three stations. An eighth of them is left at the end."
+right = '\b(3[0-9]|4[0-2]|thirt(y|ies)|forty|(a|one) third)\b'
+wrong = '\b(95|ninety|100|hundred|50|fifty|80|eighty|0|zero|5|five percent)\b'
+answer = "About thirty-six percent."
+why = "A check that notices a failure and tries again brings it back to ninety-five."
+
+[semaphore-word]
+title = "Three places at the server"
+task = "Your model server has three slots, and you have a hundred requests. Which tool of asyncio keeps more than three from running at once?"
+question = "Which tool is a counter that makes the next one wait when it is at zero?"
+pointer = "Look at the synchronisation primitives of asyncio."
+link = "https://docs.python.org/3/library/asyncio-sync.html"
+example = "A car park with a counter at the barrier lets the next car in when one leaves."
+right = '(semaphore|sema ?four|semi ?four|sema ?phore)'
+wrong = '\b(lock|gather|event loop|barrier|mutex|condition)\b'
+answer = "A semaphore."
+why = "A queue with three workers does the same, and is better when requests keep coming."
+
+[top-p-cross]
+title = "The token on the line"
+task = "Top p sampling adds up tokens from the most likely one down. Is the token that crosses the limit kept or dropped?"
+question = "What would be left if the very first token already crossed the limit?"
+pointer = "The definition is in the paper on neural text degeneration, section three."
+link = "https://arxiv.org/abs/1904.09751"
+example = "You fill glasses until the jug is empty. The glass during which it runs out is on the table too."
+right = '\b(kept|keep|stay|included?|in)\b'
+wrong = '\b(drop|dropped|out|left out|excluded?|removed?|thrown)\b'
+answer = "Kept. The set is the smallest one that reaches the limit."
+why = "So at least one token is always left."

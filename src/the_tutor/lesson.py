@@ -10,7 +10,7 @@ from datetime import date, datetime, tzinfo
 
 from the_tutor import ladder, rules
 from the_tutor.exercises import Exercise
-from the_tutor.judge import Run, judge, plain
+from the_tutor.judge import Run, judge, plain, told
 from the_tutor.record import Episode, Record, reviews
 from the_tutor.rules import Hint, RefusedError, Try
 from the_tutor.schedule import NEW_PER_DAY, Choice, choose
@@ -29,7 +29,7 @@ class Sitting:
 
 
 class Lesson:
-    """The tutor's steps. The clock, the sandbox and the model come from outside."""
+    """The tutor's steps, at the desk or by voice. The clock, the sandbox and the model come from outside."""
 
     def __init__(
         self,
@@ -39,16 +39,24 @@ class Lesson:
         run: Run,
         now: Callable[[], datetime],
         zone: tzinfo,
+        place: str = "desk",
         word: Word | None = None,
         objected: Objected = lambda _exercise, _worded: None,
     ) -> None:
         self.record = record
         self.catalogue = catalogue
         self.zone = zone
+        self.place = place
         self._run = run
         self._now = now
         self._word = word
         self._objected = objected
+
+    def by_voice(self) -> "Lesson":
+        """The same tutor for spoken questions: its own open question, no sandbox needed, hints as they are written."""
+        return Lesson(
+            self.record, self.catalogue, run=self._run, now=self._now, zone=self.zone, place="voice"
+        )
 
     def today(self) -> date:
         """The learner's calendar day."""
@@ -56,7 +64,7 @@ class Lesson:
 
     def current(self) -> Sitting | None:
         """The open exercise, or None. A try that a kill left without a verdict is judged first."""
-        episode = self.record.open_one()
+        episode = self.record.open_one(self.place)
         if episode is None:
             return None
         sitting = self._sitting(episode)
@@ -71,13 +79,17 @@ class Lesson:
         choice = self.waiting(track=track, more=more)
         if choice is None:
             return None
-        return self._sitting(self.record.open_episode(choice.exercise, self._now())), choice
+        return self._sitting(self.record.open_episode(choice.exercise, self._now(), self.place)), choice
 
     def waiting(self, *, track: str | None = None, more: bool = False) -> Choice | None:
         """What `next` would open."""
-        history = reviews(self.record.episodes(), self.zone)
+        mine = {name for name, e in self.catalogue.items() if e.is_recall == (self.place == "voice")}
+        history = [review for review in reviews(self.record.episodes(), self.zone) if review.exercise in mine]
         seen = {review.exercise for review in history if review.grade is not None}
-        offered = [name for name, e in self.catalogue.items() if track in (None, e.track) or name in seen]
+        offered = [
+            name for name, e in self.catalogue.items()
+            if name in mine and (track in (None, e.track) or name in seen)
+        ]  # fmt: skip
         return choose(offered, history, self.today(), new_per_day=len(offered) if more else NEW_PER_DAY)
 
     def attempt(self, answer: str, sure: int | None, why: str) -> Sitting:
@@ -86,6 +98,10 @@ class Lesson:
         exercise, tries = sitting.exercise, sitting.episode.tries
         language = "text" if exercise.is_prediction else exercise.language
         start = "" if exercise.is_prediction else exercise.start
+        if exercise.is_recall and told(exercise, answer) is None:
+            raise RefusedError(
+                "I could not tell whether that is right. Say it in other words. It was not counted."
+            )
         rules.check_try(answer, sure, why, tries, start=start, language=language)
         attempt = Try(len(tries) + 1, answer, sure or 0, why.strip())
         self.record.add_try(sitting.episode.number, attempt, self._now())
@@ -98,9 +114,7 @@ class Lesson:
         judged = replace(
             last, right=verdict.right, output=verdict.output, actual=verdict.actual, failed=verdict.failed
         )
-        worth = rules.grade(
-            (*episode.tries[:-1], judged), episode.hints, is_prediction=exercise.is_prediction
-        )
+        worth = rules.grade((*episode.tries[:-1], judged), episode.hints, is_code=exercise.kind == "write")
         self.record.judge_try(episode.number, judged, self._now(), grade=worth)
         return self._sitting(self.record.episode(episode.number))
 
@@ -138,12 +152,12 @@ class Lesson:
 
     def skip(self) -> Episode:
         """Put the open exercise away. After a wrong try that counts as not known; before any try it counts as nothing."""
-        episode = self.record.open_one()
+        episode = self.record.open_one(self.place)
         if episode is None:
             raise RefusedError("No exercise is open.")
         exercise = self.catalogue.get(episode.exercise)  # may be gone, and then this is the only way out
-        is_prediction = exercise is not None and exercise.is_prediction
-        worth = rules.grade(episode.tries, episode.hints, is_prediction=is_prediction)
+        is_code = exercise is not None and exercise.kind == "write"
+        worth = rules.grade(episode.tries, episode.hints, is_code=is_code)
         self.record.put_away(episode.number, self._now(), grade=worth)
         return self.record.episode(episode.number)
 

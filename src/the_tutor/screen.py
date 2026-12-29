@@ -108,7 +108,7 @@ def museum(
 def _exhibit(exercise: Exercise, attempt: Try, *, covered: bool) -> str:
     lines = [
         f"You said: {plain(attempt.answer)}"
-        if exercise.is_prediction
+        if exercise.kind != "write"
         else f"It failed at: {attempt.failed or 'the start'}"
     ]
     if attempt.why:
@@ -120,6 +120,8 @@ def _exhibit(exercise: Exercise, attempt: Try, *, covered: bool) -> str:
         lines.append(f"The belief behind it: {mistake.belief}")
     if exercise.is_prediction:
         lines.append(f"It prints: {attempt.actual}")
+    elif exercise.is_recall:
+        lines.append(f"The answer: {exercise.answer}")
     return "\n".join(lines)
 
 

@@ -1,16 +1,18 @@
 """The exercises on disk: one folder each, read into plain values. A broken folder is a loud error, not a missing item.
 
-An exercise is either a prediction ("predict": what does this program print?) or code to change until its checks pass
-("write"). Its folder holds exercise.toml and the code: program.py; or start, solution and check files.
+An exercise is a prediction ("predict": what does this program print?) or code to change until its checks pass
+("write"). Its folder holds exercise.toml and the code: program.py; or start, solution and check files. A third kind,
+"recall", is a question asked and answered aloud; all of them stand in one file.
 """
 
+import re
 import tomllib
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-KINDS = ("predict", "write")
+KINDS = ("predict", "write", "recall")
 
 
 class ExerciseError(Exception):
@@ -48,14 +50,22 @@ class Exercise:
     why: str
     solution: str = ""
     check: str = ""
+    answer: str = ""  # recall only: what is said on the last rung
+    right: str = ""  # recall only: a pattern that an answer must match, and one that it must not
+    wrong: str = ""
     has_tests: bool = True  # Rust only: compile with the tests, or run the program itself
     giveaways: tuple[str, ...] = ()
     mistakes: tuple[Mistake, ...] = ()
 
     @property
     def is_prediction(self) -> bool:
-        """Whether the learner predicts instead of writing code."""
+        """Whether the learner says what a program prints."""
         return self.kind == "predict"
+
+    @property
+    def is_recall(self) -> bool:
+        """Whether it is a question for the voice, without any code."""
+        return self.kind == "recall"
 
 
 def _read(folder: Path) -> Exercise:
@@ -85,6 +95,23 @@ def _read(folder: Path) -> Exercise:
             "check": code("check") if kind == "write" and language == "python" else "",
         }
     )
+
+
+def load_spoken(file: Path) -> dict[str, Exercise]:
+    """The questions of one file, a table each, in the order of the file. Raises ExerciseError when one is not whole."""
+    found = {}
+    try:
+        tables = tomllib.loads(file.read_text(encoding="utf-8"))
+        for order, (name, table) in enumerate(tables.items(), start=1):
+            texts = {key: text.strip() for key, text in table.items()}
+            for pattern in (texts["right"], texts["wrong"], texts["answer"]):
+                re.compile(pattern)
+            found[name] = Exercise(
+                name=name, track="spoken", kind="recall", language="speech", order=order, start="", **texts
+            )  # fmt: skip
+    except (OSError, tomllib.TOMLDecodeError, re.error, KeyError, TypeError, AttributeError) as error:
+        raise ExerciseError(f"{file}: {type(error).__name__}: {error}") from error
+    return found
 
 
 def load(folders: Iterable[Path]) -> dict[str, Exercise]:

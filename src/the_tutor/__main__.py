@@ -1,15 +1,16 @@
 """Command line entry point.
 
-    tutor                 sit down: shows what is open, due or new, then takes the commands below one by one
-    tutor next [TRACK]    open what is due, or something new (python, ai, rust); --more goes past the daily four
-    tutor show            the open exercise, your tries and hints
-    tutor edit            open your file in $EDITOR
-    tutor try             commit an answer: asks what, why and how sure, then runs it
-    tutor hint            the next rung, once per try
-    tutor skip            put the exercise away
-    tutor museum          confident wrong guesses
-    tutor progress        are you as sure as you should be, and what was still known days later
-    tutor due             one line for a reminder
+    the-tutor                 sit down: shows what is open, due or new, then takes the commands below one by one
+    the-tutor next [TRACK]    open what is due, or something new (python, ai, rust); --more goes past the daily four
+    the-tutor show            the open exercise, your tries and hints
+    the-tutor edit            open your file in $EDITOR
+    the-tutor try             commit an answer: asks what, why and how sure, then runs it
+    the-tutor hint            the next rung, once per try
+    the-tutor skip            put the exercise away
+    the-tutor museum          confident wrong guesses
+    the-tutor progress        are you as sure as you should be, and what was still known days later
+    the-tutor due             one line for a reminder
+    the-tutor agent           one spoken turn: a JSON request on standard input, JSON lines on standard output
 
 Exit codes: 0 done, 1 refused or not possible now, 2 the command line is wrong.
 """
@@ -27,8 +28,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from the_tutor import __version__, screen
-from the_tutor.exercises import Exercise, ExerciseError, load
+from the_tutor import __version__, agent, screen
+from the_tutor.exercises import Exercise, ExerciseError, load, load_spoken
 from the_tutor.lesson import Lesson, Sitting
 from the_tutor.model import LocalModel
 from the_tutor.record import Record, RecordError, reviews
@@ -56,14 +57,14 @@ def _commands(parser: argparse.ArgumentParser, *, required: bool) -> None:
     for name, about in (
         ("show", "the open exercise"), ("edit", "open your file in $EDITOR"), ("hint", "the next rung"),
         ("skip", "put the exercise away"), ("museum", "confident wrong guesses"),
-        ("progress", "sureness and later tests"), ("due", "one line for a reminder"),
+        ("progress", "sureness and later tests"), ("due", "one line for a reminder"), ("agent", "one spoken turn, JSON in and out"),
     ):  # fmt: skip
         commands.add_parser(name, help=about)
 
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="tutor", description="You try first. Then it helps, one step at a time."
+        prog="the-tutor", description="You try first. Then it helps, one step at a time."
     )
     parser.add_argument("--version", action="version", version=__version__)
     parser.add_argument(
@@ -272,11 +273,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         record = Record(data / "tutor.sqlite3")
         try:
             lesson = Lesson(
-                record, load(folders), run=Sandbox(rust=toolchain).run, zone=arguments.zone,
+                record, {**load(folders), **load_spoken(OWN_EXERCISES / "spoken.toml")}, run=Sandbox(rust=toolchain).run, zone=arguments.zone,
                 now=lambda: arguments.now or datetime.now(UTC),
                 word=_reword_with(arguments.model) if arguments.model else None, objected=objected,
             )  # fmt: skip
             record.copy_once_a_day(data / "copies", lesson.today())
+            if arguments.command == "agent":
+                return agent.answer(sys.stdin, sys.stdout, lesson.by_voice())
             desk = Desk(lesson, data / "work")
             if arguments.command is None:
                 desk.sit()

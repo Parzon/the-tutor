@@ -2,7 +2,7 @@
 
 Every change is one transaction, on disk before the call returns, so a kill or a power cut loses at most the line being
 typed. The rules that matter most are constraints of the database too: no hint without a try, one hint per try, rungs in
-order, one open exercise. A program error or a second window cannot break them.
+order, one open exercise at the desk and one by voice. A program error or a second window cannot break them.
 """
 
 import os
@@ -24,13 +24,14 @@ SCHEMA = """
 CREATE TABLE episodes (
     number INTEGER PRIMARY KEY,
     exercise TEXT NOT NULL,
+    place TEXT NOT NULL CHECK (place IN ('desk', 'voice')),
     opened_at TEXT NOT NULL,
     closed_at TEXT,
     outcome TEXT CHECK (outcome IN ('solved', 'shown', 'skipped')),
     grade INTEGER CHECK (grade BETWEEN 1 AND 4),
     CHECK ((closed_at IS NULL) = (outcome IS NULL))
 ) STRICT;
-CREATE UNIQUE INDEX one_open_episode ON episodes ((1)) WHERE closed_at IS NULL;
+CREATE UNIQUE INDEX one_open_episode ON episodes (place) WHERE closed_at IS NULL;
 CREATE TABLE tries (
     episode INTEGER NOT NULL REFERENCES episodes (number),
     number INTEGER NOT NULL,
@@ -54,6 +55,10 @@ CREATE TABLE hints (
     PRIMARY KEY (episode, rung),
     UNIQUE (episode, after_try),
     FOREIGN KEY (episode, after_try) REFERENCES tries (episode, number)
+) STRICT;
+CREATE TABLE drafts (
+    episode INTEGER PRIMARY KEY REFERENCES episodes (number),
+    answer TEXT NOT NULL
 ) STRICT;
 CREATE TRIGGER rungs_in_order BEFORE INSERT ON hints
 WHEN NEW.rung <> 1 + (SELECT count(*) FROM hints WHERE episode = NEW.episode)
@@ -149,11 +154,12 @@ class Record:
         """Close the file. Calling it twice is fine."""
         self._db.close()
 
-    def open_episode(self, exercise: str, now: datetime) -> Episode:
-        """Begin an exercise. Raises RecordError when another one is still open."""
+    def open_episode(self, exercise: str, now: datetime, place: str = "desk") -> Episode:
+        """Begin an exercise. Raises RecordError when another one is still open at this place."""
         with self._change():
             done = self._db.execute(
-                "INSERT INTO episodes (exercise, opened_at) VALUES (?, ?)", (exercise, _to_text(now))
+                "INSERT INTO episodes (exercise, place, opened_at) VALUES (?, ?, ?)",
+                (exercise, place, _to_text(now)),
             )
         return self.episode(int(done.lastrowid or 0))
 
@@ -165,6 +171,21 @@ class Record:
                 "INSERT INTO tries (episode, number, answer, sure, why, at) VALUES (?, ?, ?, ?, ?, ?)",
                 (episode, attempt.number, attempt.answer, attempt.sure, attempt.why, _to_text(now)),
             )
+            self._db.execute("DELETE FROM drafts WHERE episode = ?", (episode,))
+
+    def keep_draft(self, episode: int, answer: str) -> None:
+        """Keep an answer that still lacks how sure the learner is. A newer one replaces it; a try ends it."""
+        with self._change():
+            self._check_open(episode)
+            self._db.execute(
+                "INSERT INTO drafts VALUES (?, ?) ON CONFLICT (episode) DO UPDATE SET answer = excluded.answer",
+                (episode, answer),
+            )
+
+    def draft(self, episode: int) -> str:
+        """The kept answer, or ""."""
+        row = self._db.execute("SELECT answer FROM drafts WHERE episode = ?", (episode,)).fetchone()
+        return "" if row is None else str(row["answer"])
 
     def judge_try(self, episode: int, judged: Try, now: datetime, *, grade: int | None = None) -> None:
         """Keep the verdict; a right try closes the episode with `grade`. A verdict is never changed."""
@@ -215,9 +236,11 @@ class Record:
             raise RecordError(f"There is no exercise number {number}.")
         return self._episode_from(row)
 
-    def open_one(self) -> Episode | None:
-        """The episode that is open now, if any."""
-        row = self._db.execute("SELECT * FROM episodes WHERE closed_at IS NULL").fetchone()
+    def open_one(self, place: str = "desk") -> Episode | None:
+        """The episode that is open now at the desk, or by voice, if any."""
+        row = self._db.execute(
+            "SELECT * FROM episodes WHERE closed_at IS NULL AND place = ?", (place,)
+        ).fetchone()
         return None if row is None else self._episode_from(row)
 
     def episodes(self) -> list[Episode]:

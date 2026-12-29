@@ -89,19 +89,19 @@ def test_a_prediction_needs_a_reason():
 
 
 @pytest.mark.parametrize(
-    ("tries", "hints", "is_prediction", "expected"),
+    ("tries", "hints", "is_code", "expected"),
     [
-        ([], [], True, None),
-        ([right(1)], [], True, GOOD),
-        ([right(1, sure=30)], [], True, HARD),
-        ([wrong(1), right(2)], [], True, AGAIN),
-        ([wrong(1), right(2)], [], False, HARD),
-        ([wrong(1), right(2)], given(1), False, AGAIN),
+        ([], [], False, None),
+        ([right(1)], [], False, GOOD),
+        ([right(1, sure=30)], [], False, HARD),
+        ([wrong(1), right(2)], [], False, AGAIN),
+        ([wrong(1), right(2)], [], True, HARD),
+        ([wrong(1), right(2)], given(1), True, AGAIN),
         ([wrong(1)], [], False, AGAIN),
     ],
 )
-def test_only_unaided_work_counts(tries, hints, is_prediction, expected):
-    assert grade(tries, hints, is_prediction=is_prediction) == expected
+def test_only_unaided_work_counts(tries, hints, is_code, expected):
+    assert grade(tries, hints, is_code=is_code) == expected
 
 
 def test_the_museum_takes_confident_and_wrong():

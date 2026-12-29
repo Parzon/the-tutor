@@ -31,7 +31,10 @@ def rung(exercise: Exercise, number: int, attempt: Try, mistake: Mistake | None)
         return Rung("A similar problem, solved:", exercise.example)
     if number != ANSWER_RUNG:
         raise ValueError(f"there is no rung {number}")
-    answer = f"It prints: {attempt.actual}" if exercise.is_prediction else exercise.solution
+    if exercise.is_recall:
+        answer = exercise.answer
+    else:
+        answer = f"It prints: {attempt.actual}" if exercise.is_prediction else exercise.solution
     return Rung(
         "The answer. It comes back soon, and then you do it alone.", f"{answer.strip()}\n\n{exercise.why}"
     )
