@@ -1,6 +1,6 @@
 track = "python"
 kind = "predict"
-order = 3
+order = 5
 title = "What a finally block can still change"
 task = "Two functions return something and then run a finally block."
 question = "What does `return x` hand over: the name x, or the object it points to at that moment? Which of the two finally blocks touches that object?"

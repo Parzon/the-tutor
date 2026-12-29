@@ -1,6 +1,6 @@
 track = "ai"
 kind = "write"
-order = 10
+order = 8
 title = "An adapter beside a frozen layer"
 task = """
 A LoRA adapter gives a frozen matrix W a small side road: the output is W x + (alpha / r) * B (A x), where A has r rows.

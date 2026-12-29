@@ -1,6 +1,6 @@
 track = "ai"
 kind = "write"
-order = 7
+order = 2
 title = "Softmax without overflow"
 task = """
 Write `softmax(scores)` for a list of floats: each share is exp(score) divided by the sum of all exp(score). It must also

@@ -1,6 +1,6 @@
 track = "python"
 kind = "predict"
-order = 7
+order = 13
 title = "A filter that waits"
 task = "Both names used in the generator get new values before it is read. It is read twice."
 question = "The generator mentions two names. One of them is needed to build it at all. Which one, and when is the other one read?"

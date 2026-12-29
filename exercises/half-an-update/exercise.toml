@@ -1,6 +1,6 @@
 track = "python"
 kind = "predict"
-order = 2
+order = 3
 title = "Adding to something inside a tuple"
 task = "A tuple cannot be changed. A list inside it can."
 question = "`box[0] += [2]` is two steps, not one. Which are they, in which order, and which of them can fail?"

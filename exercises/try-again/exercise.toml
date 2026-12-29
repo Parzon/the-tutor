@@ -1,6 +1,6 @@
 track = "python"
 kind = "write"
-order = 10
+order = 4
 title = "Try again, but not forever"
 task = """
 Write `call(work, tries, sleep)`. It returns `work()`. When that raises Temporary, it waits and tries again: 1 second

@@ -1,6 +1,6 @@
 track = "python"
 kind = "predict"
-order = 5
+order = 9
 title = "A family of four classes"
 task = "Each class says its name and passes the call on with super()."
 question = "When the call has reached Left, is `super()` a question about Left's own parent, or about the object that started it all?"

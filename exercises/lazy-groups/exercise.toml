@@ -1,6 +1,6 @@
 track = "python"
 kind = "write"
-order = 15
+order = 14
 title = "Groups from a stream without an end"
 task = """
 Write `groups(stream, size)`: it yields lists of `size` items, and a shorter last one if some are left. `stream` may be

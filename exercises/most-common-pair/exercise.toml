@@ -1,6 +1,6 @@
 track = "ai"
 kind = "write"
-order = 9
+order = 6
 title = "One step of making a tokenizer"
 task = """
 Write `merge_step(tokens)`: find the pair of neighbours that is most frequent, join every occurrence into one token, and

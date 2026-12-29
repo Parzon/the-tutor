@@ -1,6 +1,6 @@
 track = "python"
 kind = "write"
-order = 11
+order = 6
 title = "A file that is never half written"
 task = """
 Write `save(path, parts)`: write the strings of `parts` to the file. A reader must see the old file or the whole new

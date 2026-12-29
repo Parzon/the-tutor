@@ -1,6 +1,6 @@
 track = "ai"
 kind = "predict"
-order = 3
+order = 5
 title = "The same three numbers, added twice"
 task = "Language models can give other tokens for the same prompt at temperature 0 when the batch around it changes. This is the seed of it."
 question = "How far apart are neighbouring floating-point numbers near 1e16? And what becomes of a 1.0 that is added there?"

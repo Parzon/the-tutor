@@ -1,6 +1,6 @@
 track = "python"
 kind = "predict"
-order = 6
+order = 11
 title = "Two tasks, one slower"
 task = "Two coroutines run together. Each notes when it is done and also returns its name."
 question = "There are two lists here. Which one is filled by the tasks while they run, and which one is put together by gather?"

@@ -1,6 +1,6 @@
 track = "python"
 kind = "write"
-order = 12
+order = 8
 title = "The same message twice"
 task = """
 Messages can arrive twice. Write `record(db, message_id, amount)`: it adds the payment and returns True, or returns

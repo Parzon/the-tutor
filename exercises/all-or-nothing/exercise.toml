@@ -1,6 +1,6 @@
 track = "python"
 kind = "write"
-order = 14
+order = 12
 title = "A with-block that can take back"
 task = """
 Write `changes(book)`, to be used as `with changes(book): ...`. `book` is a dictionary. When the block ends well, its

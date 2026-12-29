@@ -1,6 +1,6 @@
 track = "ai"
 kind = "predict"
-order = 4
+order = 7
 title = "Where to put the clock in a prompt"
 task = "A server keeps the work it did for the beginning of the last prompt. Two clients send the same words; one puts the time first, the other last. How many words are reused at the second call of each?"
 question = "The cache is walked from the left. At which word does each client's second prompt stop being like its first?"

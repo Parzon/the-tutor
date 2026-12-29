@@ -1,6 +1,6 @@
 track = "python"
 kind = "write"
-order = 9
+order = 2
 title = "Many jobs, few at a time"
 task = """
 Write `run_all(jobs, most)`. `jobs` is a list of functions without arguments, each returning a coroutine.

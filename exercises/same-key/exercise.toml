@@ -1,6 +1,6 @@
 track = "python"
 kind = "predict"
-order = 8
+order = 15
 title = "Three keys in a dictionary"
 task = "A dictionary is written with three keys."
 question = "What must two keys have in common so that a dictionary takes them for one? And when it does, which half of the entry does the later one replace?"

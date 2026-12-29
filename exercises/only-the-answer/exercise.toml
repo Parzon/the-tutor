@@ -1,6 +1,6 @@
 track = "ai"
 kind = "write"
-order = 11
+order = 10
 title = "The loss of a chat example"
 task = """
 Write `loss(scores, tokens, is_answer)`. `scores[i]` are the model's scores for all tokens after reading tokens 0 to i.

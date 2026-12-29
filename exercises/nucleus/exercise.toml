@@ -1,6 +1,6 @@
 track = "ai"
 kind = "predict"
-order = 5
+order = 9
 title = "How many tokens are left to draw from"
 task = "Nucleus sampling (top-p) keeps the most likely tokens until their shares reach p. Here p is 0.75 and then 0.85."
 question = "When a token is looked at, is it judged by the sum before it or the sum with it? What happens to the token that carries the sum across the line?"

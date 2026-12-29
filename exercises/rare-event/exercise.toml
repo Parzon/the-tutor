@@ -1,6 +1,6 @@
 track = "ai"
 kind = "predict"
-order = 2
+order = 3
 title = "A safety filter that is right 95% of the time"
 task = "A filter catches 95% of bad requests and lets 95% of good ones pass. One request in a hundred is bad. Of the requests it blocks, what share is really bad? Two decimals."
 question = "Of the blocked requests, how many come from the few bad ones and how many from the many good ones?"

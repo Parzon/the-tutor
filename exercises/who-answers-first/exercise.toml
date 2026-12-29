@@ -1,6 +1,6 @@
 track = "python"
 kind = "predict"
-order = 4
+order = 7
 title = "An attribute in two places"
 task = "Both names exist in the class and in the instance's own dictionary."
 question = "Two objects in the class can answer for an attribute. What does one of them define that the other does not, and why might Python care?"

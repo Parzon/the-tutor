@@ -1,6 +1,6 @@
 track = "ai"
 kind = "write"
-order = 8
+order = 4
 title = "Attention that cannot see the future"
 task = """
 Write `attend(queries, keys, values)` for one head: lists of vectors, one per position. The result at position i is the
