@@ -1,0 +1,18 @@
+track = "python"
+kind = "predict"
+order = 1
+title = "Two ways to make three functions"
+task = "The same functions are made twice, once in a list and once in a generator. Then each is called."
+question = "Neither function contains a number, only a name. At the moment each one is called, who last gave that name a value, and has the loop gone on since?"
+pointer = "The Python FAQ has an entry on lambdas defined in a loop, under 'Core language'. After it, ask yourself when the loop of a generator takes its next step."
+link = "https://docs.python.org/3/faq/programming.html"
+why = "A function looks its free names up when it is called, not when it is made. The list is finished before the first call, so all three see the last value. The generator hands out one function at a time and waits, so each is called while the loop still stands at its own value."
+giveaways = ['2,? ?2,? ?2', '0,? ?1,? ?2', 'all (three|the)? ?(functions |calls |results )?(return|give|see|are) (the last|the same|2|two)', '\bthe same (value|number) (three|every)']
+[[mistake]]
+when = "[2,2,2][2,2,2]"
+belief = "A generator behaves like a list that is written with other brackets."
+nudge = "You treat both lines alike. How many steps has the loop of the generator taken when its first function is called?"
+[[mistake]]
+when = "[0,1,2][0,1,2]"
+belief = "A function remembers the value its names had when it was made."
+nudge = "You expect each function to have kept a value. What exactly is stored inside a lambda: a value, or a name to look up?"

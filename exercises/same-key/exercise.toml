@@ -1,0 +1,18 @@
+track = "python"
+kind = "predict"
+order = 15
+title = "Three keys in a dictionary"
+task = "A dictionary is written with three keys."
+question = "What must two keys have in common so that a dictionary takes them for one? And when it does, which half of the entry does the later one replace?"
+pointer = "See 'Mapping types: dict' in the library reference, on numbers as keys. Then try what happens to an existing key when its value is set again."
+link = "https://docs.python.org/3/library/stdtypes.html#mapping-types-dict"
+why = "Keys are the same when they are equal and have the same hash. True, 1 and 1.0 are. A later entry replaces the value and keeps the key that was there first. The same happens silently in caches keyed by mixed numbers."
+giveaways = ["\\{True: ?'c'\\}", "\\{1(\\.0)?: ?'c'\\}", 'all (three )?(are )?equal', '(one|single) entry', 'keeps the first key']
+[[mistake]]
+when = "{True:'a',1:'b',1.0:'c'}"
+belief = "Keys of different types are different keys."
+nudge = "You keep all three. What do `1 == 1.0` and `hash(1) == hash(1.0)` say?"
+[[mistake]]
+when = "{1.0:'c'}"
+belief = "Setting an existing key replaces the key and the value."
+nudge = "You let the last entry win completely. When you write d[k] = v for a k that is there already, what does the dictionary store again?"

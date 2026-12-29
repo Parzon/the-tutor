@@ -1,0 +1,21 @@
+track = "ai"
+kind = "write"
+order = 12
+title = "One list from two searches"
+task = """
+A keyword search and a vector search each return document ids, best first. Write `fuse(rankings, k=60)`: a document gets
+1 / (k + place) from every list it is in, with places counted from 1, and nothing from the others. Return the ids by their
+sum, best first; equal sums in alphabetical order."""
+question = "The two searches score on scales that cannot be compared. What do they have in common that can?"
+pointer = "The two-page paper on reciprocal rank fusion by Cormack, Clarke and Büttcher has the formula and the reason for k."
+link = "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf"
+why = "Places can be added where scores cannot. The constant k flattens the top: with k = 60 being first in one list is worth less than being tenth in both. A document that is missing from a list just gets nothing there, and a fixed rule for ties keeps results the same from run to run."
+giveaways = ['enumerate', 'start ?= ?1', '\+ ?1\)']
+[[mistake]]
+when = "check_places_begin_at_one"
+belief = "The first place is place 0, as in a list."
+nudge = "Your order changes when k is small. What does your formula give the document at the top of a list?"
+[[mistake]]
+when = "check_equal_sums"
+belief = "Sorting takes care of equal sums."
+nudge = "Two documents have the same sum and came out in the order you met them. What does the task say about that case?"

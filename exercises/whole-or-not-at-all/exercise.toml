@@ -1,0 +1,21 @@
+track = "python"
+kind = "write"
+order = 6
+title = "A file that is never half written"
+task = """
+Write `save(path, parts)`: write the strings of `parts` to the file. A reader must see the old file or the whole new
+one, never something between, even when `parts` raises half-way or the power goes. After an error the old file is
+still there and nothing else is left in the folder."""
+question = "Between the first and the last string, what does somebody see who opens the file by its name?"
+pointer = "Look at what the documentation of os.replace promises about being atomic, and on which condition."
+link = "https://docs.python.org/3/library/os.html#os.replace"
+why = "Write to a second file in the same folder, bring it to the disk with fsync, then rename it over the old one: the rename happens as a whole or not at all. The same folder matters, because a rename across file systems is a copy. Without fsync a power cut can leave a new name on empty contents."
+giveaways = ['temporary file', 'rename', 'second file', 'another (file|name)', 'then (replace|move)']
+[[mistake]]
+when = "check_old_file_survives_an_error"
+belief = "Opening a file for writing changes nothing until it is closed."
+nudge = "The old contents were gone after an error. Which line of yours emptied the file, and was the new text complete by then?"
+[[mistake]]
+when = "check_nothing_left_behind"
+belief = "Only the good path needs tidying."
+nudge = "The old file survived, but the folder is not clean. Which lines of yours never run when `parts` raises?"

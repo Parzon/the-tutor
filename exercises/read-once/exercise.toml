@@ -1,0 +1,22 @@
+track = "python"
+kind = "predict"
+order = 13
+title = "A filter that waits"
+task = "Both names used in the generator get new values before it is read. It is read twice."
+question = "The generator mentions two names. One of them is needed to build it at all. Which one, and when is the other one read?"
+pointer = "See 'Generator expressions' in the language reference: it says what is evaluated at once and what later."
+link = "https://docs.python.org/3/reference/expressions.html#generator-expressions"
+why = "The iterable of the first `for` is evaluated at once, so the generator keeps the old list. Everything else, the condition included, runs only when values are asked for, and then sees the new limit. After one pass a generator is empty for good."
+giveaways = ['\[3\]', '\[\]', 'old (list|data|numbers).*new', 'empty the second time', 'second .{0,20}(is|be|gives?) (empty|nothing)']
+[[mistake]]
+when = "[2,3][]"
+belief = "A generator freezes everything it mentions when it is written."
+nudge = "You kept both old values. Which part of the generator could Python not put off until later?"
+[[mistake]]
+when = "[10,20][]"
+belief = "A generator looks everything up when it is read."
+nudge = "You used both new values. Which part does Python have to look at already on the line where the generator is written?"
+[[mistake]]
+when = "[3][3]"
+belief = "A generator starts again when it is read again."
+nudge = "Your first list fits. Where does a generator stand after it has been read to its end?"

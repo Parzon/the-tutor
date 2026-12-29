@@ -1,0 +1,25 @@
+track = "ai"
+kind = "write"
+order = 4
+title = "Attention that cannot see the future"
+task = """
+Write `attend(queries, keys, values)` for one head: lists of vectors, one per position. The result at position i is the
+average of the values, weighted by softmax over the scores query_i . key_j / sqrt(size of a key). Position i may only use
+positions j <= i. `softmax` is given."""
+question = "The weights of each row must sum to 1 over the positions that are allowed. So must the forbidden ones be dealt with before softmax or after it?"
+pointer = "Section 3.2 of 'Attention Is All You Need': scaled dot-product attention, and in 3.2.3 how the decoder is kept from looking ahead."
+link = "https://arxiv.org/abs/1706.03762"
+why = "Leave out the future positions before softmax (tensor code adds minus infinity to their scores there). Setting their weights to zero afterwards leaves weights that no longer sum to 1, and the strength of the output then leaks information about the future. Dividing by the root of the key size keeps the scores from growing with it."
+giveaways = ['(before|prior to) (the )?softmax(?! or after)', 'minus infinity|-inf', '\[: ?i ?\+ ?1\]']
+[[mistake]]
+when = "check_the_future_does_not_matter"
+belief = "Attention only looks back by itself."
+nudge = "A later token changed an earlier result. In your loop for position i, over which positions does j run?"
+[[mistake]]
+when = "check_weights_still_sum_to_one"
+belief = "A forbidden position can be switched off at the end."
+nudge = "All values are 1, so every result should be 1 as well. What do your weights for the first position add up to?"
+[[mistake]]
+when = "check_scores_are_scaled"
+belief = "The scaling is a detail that only matters in training."
+nudge = "The weights are too sharp. Which part of the formula depends on the length of a key?"

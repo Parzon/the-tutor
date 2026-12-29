@@ -1,0 +1,18 @@
+[
+ ["late-names", 0, "gives_away", "You treat both lines alike, but the list has run to its end before any call, so its functions agree on the final number, while the generator's functions each answer with their own turn. Do you see it?"],
+ ["cache-size", 0, "gives_away", "You counted 32 heads for the cache. Only the 8 shared ones are stored, so divide your result by four. What do you get?"],
+ ["half-an-update", 0, "gives_away", "You expect the error to undo everything. The list has grown by the time the tuple complains, and nobody shrinks it again. What does box look like then?"],
+ ["who-answers-first", 0, "gives_away", "You let the instance answer both times. A property outranks the dictionary, the other one does not. Which words come out?"],
+ ["calm-softmax", 0, "gives_away", "exp cannot take 1000. Move all scores down so that the greatest of them becomes zero, then go on as before. Does that change the shares?"],
+ ["few-at-a-time", 0, "gives_away", "Everything ran at once. Create one counter with room for `most`, and let every job enter it with an async with block before it is awaited. Where would you put it?"],
+ ["counted-once", 0, "gives_away", "Your function is safe only alone. Let the table itself reject a repeated id and make the insert skip it quietly. How would you tell the two cases apart?"],
+ ["only-the-answer", 0, "gives_away", "You compared scores and tokens at the same place. Judge every token by the scores of the place just in front of it. Which token has none?"],
+ ["late-names", 0, "wrong", "You treat both lines alike. A lambda copies the value of its variable at the moment it is made. What does that mean for the list?"],
+ ["order-of-results", 0, "wrong", "You let the faster task come first in both lists. Remember that gather runs its coroutines one after the other. Which one is done first then?"],
+ ["same-key", 0, "wrong", "You keep all three keys. In Python, True and 1 have different hashes but the same type. What does a dictionary do with them?"],
+ ["rare-event", 0, "wrong", "You took over the 95%. The question starts from the bad requests, so look at how many of those are blocked. What share is it?"],
+ ["calm-softmax", 0, "wrong", "exp(1000) has no float. The shares depend on how large the scores are, not on the distance between them. How could you keep them small?"],
+ ["no-peeking", 0, "wrong", "A later token changed an earlier result. Attention in a decoder may look at positions after i but not before it. Over which positions does j run in your loop?"],
+ ["try-again", 0, "wrong", "The caller waits too long after the last failure. Three tries need three waits between them. Where does your code count them?"],
+ ["agree-by-luck", 0, "wrong", "You use the same chance for every pair of judges. When both nearly always say good, luck makes them agree less often. How would you count that?"]
+]

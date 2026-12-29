@@ -1,0 +1,21 @@
+track = "python"
+kind = "write"
+order = 4
+title = "Try again, but not forever"
+task = """
+Write `call(work, tries, sleep)`. It returns `work()`. When that raises Temporary, it waits and tries again: 1 second
+after the first failure, then 2, then 4, and so on, by calling `sleep(seconds)`. After `tries` failures the last error
+goes to the caller. Any other error goes to the caller at once."""
+question = "After the last failure there is nothing left to wait for. How many waits belong to three tries?"
+pointer = "The Amazon Builders' Library article on timeouts, retries and backoff explains what may be retried and why the wait grows."
+link = "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/"
+why = "Only errors that can pass by themselves are worth a retry; a wrong password stays wrong. Between n tries lie n - 1 waits, and the last error must reach the caller as it is. In real life add some randomness to the wait, so that a thousand clients do not come back in the same second."
+giveaways = ['n ?- ?1', 'one (wait )?(less|fewer)', '\btwo waits\b']
+[[mistake]]
+when = "check_no_wait_after_the_last"
+belief = "Every failure is followed by a wait."
+nudge = "The caller waits longer than needed before getting the bad news. What does your code do right after the final failure?"
+[[mistake]]
+when = "check_other_errors_at_once"
+belief = "Any error may be worth another try."
+nudge = "Something that can never succeed was tried again. Which errors does your except line let in?"

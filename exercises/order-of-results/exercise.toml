@@ -1,0 +1,18 @@
+track = "python"
+kind = "predict"
+order = 11
+title = "Two tasks, one slower"
+task = "Two coroutines run together. Each notes when it is done and also returns its name."
+question = "There are two lists here. Which one is filled by the tasks while they run, and which one is put together by gather?"
+pointer = "The documentation of asyncio.gather says in which order it returns the results."
+link = "https://docs.python.org/3/library/asyncio-task.html#asyncio.gather"
+why = "gather returns results in the order you passed the coroutines, whatever finishes first. The list the tasks fill themselves shows the order of finishing. If you need results as they come, use asyncio.as_completed or a queue."
+giveaways = ["\\['slow', ?'fast'\\]", "\\['fast', ?'slow'\\]", 'order (you|they were|in which they were) pass', 'order of the arguments']
+[[mistake]]
+when = "['fast','slow']['fast','slow']"
+belief = "gather returns results in the order in which they finish."
+nudge = "You let the faster task come first in both lists. How would a caller of gather know which result belongs to which call?"
+[[mistake]]
+when = "['slow','fast']['slow','fast']"
+belief = "The tasks run one after the other."
+nudge = "You let the slow one finish first. What does the event loop do while the first task sleeps?"

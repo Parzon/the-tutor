@@ -1,0 +1,20 @@
+track = "python"
+kind = "write"
+order = 14
+title = "Groups from a stream without an end"
+task = """
+Write `groups(stream, size)`: it yields lists of `size` items, and a shorter last one if some are left. `stream` may be
+endless, so take no more from it than the next group needs, and nothing before the first group is asked for."""
+question = "When somebody asks for one group, how many items may your code have taken from the stream by then?"
+pointer = "The itertools module can take a limited number of items from an iterator. Look at the recipes on that page too."
+link = "https://docs.python.org/3/library/itertools.html"
+why = "Make one iterator, take up to `size` items from it for each group and stop at the first empty one. list(stream) would never return on an endless stream, and iter() must be called once only: on a list, a second call starts from the beginning."
+giveaways = ['islice', 'batched', 'call iter\(\) once']
+[[mistake]]
+when = "check_takes_no_more_than_needed"
+belief = "Looking one item ahead does no harm."
+nudge = "Your groups are right, but one more item is gone from the stream than was handed out. Which line asks for it, and could it ask later?"
+[[mistake]]
+when = "check_the_short_last_one"
+belief = "Only full groups matter."
+nudge = "Some items never came out. Where are they when the stream ends?"

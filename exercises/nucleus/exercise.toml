@@ -1,0 +1,18 @@
+track = "ai"
+kind = "predict"
+order = 9
+title = "How many tokens are left to draw from"
+task = "Nucleus sampling (top-p) keeps the most likely tokens until their shares reach p. Here p is 0.75 and then 0.85."
+question = "When a token is looked at, is it judged by the sum before it or the sum with it? What happens to the token that carries the sum across the line?"
+pointer = "Section 3.1 of 'The Curious Case of Neural Text Degeneration' defines the nucleus as the smallest set whose share reaches p."
+link = "https://arxiv.org/abs/1904.09751"
+why = "The nucleus is the smallest set that reaches p, so the token that crosses the line is in it. With 0.5 + 0.3 = 0.8 two tokens are enough for 0.75, and 0.85 needs the third. Leaving the crossing token out would keep nothing at all whenever the first token alone is above p."
+giveaways = ['\b2 3\b', '\btwo\b.*\bthree\b', 'crossing token (is|stays|belongs)']
+[[mistake]]
+when = "1 2"
+belief = "The token that crosses the line is left out."
+nudge = "You drop the token that crosses p. What would be left when the first token alone has a share of 0.9?"
+[[mistake]]
+when = "2 2"
+belief = "p is only a rough limit."
+nudge = "Add up the shares for the larger p. Do your tokens reach it?"

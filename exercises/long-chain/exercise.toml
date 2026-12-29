@@ -1,0 +1,18 @@
+track = "ai"
+kind = "predict"
+order = 11
+title = "An agent with twenty steps"
+task = "Each step of an agent works 95% of the time, and all twenty must work. The second number lets every step try once more after a failure that it notices. Two decimals each."
+question = "What has to be true for the whole run to succeed? And with a second chance, what has to happen for a single step to fail?"
+pointer = "This is reliability in series, the same sum as for a machine whose parts must all work."
+link = "https://en.wikipedia.org/wiki/Series_and_parallel_circuits"
+why = "0.95 to the 20th power is 0.36: good steps make a bad chain. With one retry a step fails only when both tries do, 0.05 x 0.05 = 0.0025, and 0.9975 to the 20th is 0.95. A check that notices failure is worth more than a slightly better model, as long as it really notices."
+giveaways = ['0\.36', '36 ?%', '0?\.9975', '0\.0025', '95 ?% (again|overall)']
+[[mistake]]
+when = "0.95 1.00"
+belief = "A chain is about as good as its steps."
+nudge = "You expect the chain to be as good as one step. What is the chance that two such steps both work?"
+[[mistake]]
+when = "0.36 0.72"
+belief = "A second try doubles the chance of the whole run."
+nudge = "Your first number fits. The retry belongs to a step, not to the run. How often does one step fail twice?"

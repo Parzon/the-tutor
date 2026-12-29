@@ -1,0 +1,21 @@
+track = "python"
+kind = "write"
+order = 10
+title = "A cache that forgets"
+task = """
+Write the class `Cache(size, seconds, clock)` with `get(key)` and `put(key, value)`. `clock()` gives the time in seconds.
+It holds at most `size` entries and throws out the one that was used longest ago; a get counts as use. An entry older
+than `seconds` since its put is gone: get returns None."""
+question = "There are two orders here: when a thing was stored and when it was last used. Which rule needs which?"
+pointer = "See what an ordered dictionary can do to an existing key, and how it takes out the oldest one."
+link = "https://docs.python.org/3/library/collections.html#collections.OrderedDict"
+why = "Two rules, two facts: the order of use decides who is thrown out, the time of the put decides what is stale. A get must renew the first and not the second, or an entry that is asked for often never gets old. Passing the clock in is what makes this testable without waiting."
+giveaways = ['move_to_end', 'popitem', 'renew']
+[[mistake]]
+when = "check_a_get_counts_as_use"
+belief = "The oldest entry is the least used one."
+nudge = "The entry you threw out had just been read. Which of your lines run on a get, and do any of them change the order?"
+[[mistake]]
+when = "check_reading_does_not_keep_it_fresh"
+belief = "Using an entry makes it young again."
+nudge = "A value that is read all the time never got old. From which moment does your code count its age?"

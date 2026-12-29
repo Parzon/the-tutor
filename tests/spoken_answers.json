@@ -1,0 +1,188 @@
+{
+ "_note": "Ways to answer the spoken questions, written by Claude. 1 right, 0 wrong. The patterns were improved with `used` and then tried once on `fresh`.",
+ "used": {
+  "name-lookup": [
+   ["It's late binding, so every time you call it", 1],
+   ["at definition time", 0],
+   ["when the function body actually runs", 1]
+  ],
+  "cache-contents": [
+   ["K and V", 1],
+   ["key and value projections", 1],
+   ["just the keys", 0],
+   ["the attention weights", 0]
+  ],
+  "prompt-order": [
+   ["as late as possible, after the system prompt and the documents", 1],
+   ["I'd put it in the system prompt up front", 0],
+   ["last", 1]
+  ],
+  "retry-what": [
+   ["idempotency", 1],
+   ["doing it twice must leave the same state as once", 1],
+   ["transactional", 0]
+  ],
+  "base-rate": [
+   ["they're mostly false positives", 1],
+   ["mostly good requests, because bad ones are so rare", 1],
+   ["mostly bad", 0]
+  ],
+  "lora-merge": [
+   ["fold the low rank update back into the base weights", 1],
+   ["add B times A to W", 1],
+   ["drop the adapter", 0]
+  ],
+  "loss-shift": [
+   ["token number eleven", 1],
+   ["the one that comes after", 1],
+   ["the tenth", 0]
+  ],
+  "softmax-shift": [
+   ["nothing happens, it's shift invariant", 1],
+   ["no effect at all", 1],
+   ["they all go up", 0]
+  ],
+  "temperature-up": [
+   ["it becomes more uniform", 1],
+   ["the entropy goes up, so flatter", 1],
+   ["more peaked", 0]
+  ],
+  "kappa-why": [
+   ["Cohen's kappa, chance corrected agreement", 1],
+   ["the F1 score", 0]
+  ],
+  "atomic-file": [
+   ["an atomic rename", 1],
+   ["os dot replace", 1],
+   ["you copy it back", 0]
+  ],
+  "utf8-cut": [
+   ["only once you have a full line", 1],
+   ["after every chunk", 0]
+  ],
+  "gather-order": [
+   ["the same order as the arguments", 1],
+   ["the order I wrote them in", 1],
+   ["in completion order", 0]
+  ],
+  "super-means": [
+   ["the MRO", 1],
+   ["method resolution order of the instance's class", 1],
+   ["the first base class", 0]
+  ],
+  "data-descriptor": [
+   ["the property, since it's a data descriptor", 1],
+   ["the instance dict wins", 0],
+   ["the property beats the instance", 1]
+  ],
+  "float-order": [
+   ["addition isn't associative any more", 1],
+   ["it's not associative", 1],
+   ["commutativity", 0]
+  ],
+  "speculative-quality": [
+   ["you lose the speedup, not the quality", 1],
+   ["speed, the output distribution is the same", 1],
+   ["the quality drops", 0]
+  ],
+  "chain-errors": [
+   ["roughly a third of the time", 1],
+   ["36", 1],
+   ["around thirty five percent", 1],
+   ["ninety five", 0],
+   ["about sixty percent", 0]
+  ],
+  "semaphore-word": [
+   ["asyncio semaphore", 1],
+   ["a bounded semaphore with three", 1],
+   ["an asyncio lock", 0]
+  ],
+  "top-p-cross": [
+   ["it's included", 1],
+   ["you keep it", 1],
+   ["it gets cut", 0]
+  ]
+ },
+ "fresh": {
+  "name-lookup": [
+   ["each time it's invoked", 1],
+   ["when Python compiles the function", 0]
+  ],
+  "cache-contents": [
+   ["the values and the keys of every layer", 1],
+   ["the logits", 0]
+  ],
+  "prompt-order": [
+   ["behind everything that stays the same", 1],
+   ["right at the top", 0]
+  ],
+  "retry-what": [
+   ["it needs to be an idempotent operation", 1],
+   ["it has to be thread safe", 0]
+  ],
+  "base-rate": [
+   ["the majority are harmless", 1],
+   ["bad, since the filter is so accurate", 0]
+  ],
+  "lora-merge": [
+   ["merge the adapter", 1],
+   ["compile it", 0]
+  ],
+  "loss-shift": [
+   ["the token after the tenth", 1],
+   ["all ten of them", 0]
+  ],
+  "softmax-shift": [
+   ["they remain identical", 1],
+   ["they become sharper", 0]
+  ],
+  "temperature-up": [
+   ["more even", 1],
+   ["spikier", 0]
+  ],
+  "kappa-why": [
+   ["kappa", 1],
+   ["the correlation between them", 0]
+  ],
+  "atomic-file": [
+   ["replace the old one with it in a single move", 1],
+   ["write it again into the real file", 0]
+  ],
+  "utf8-cut": [
+   ["wait for the newline", 1],
+   ["each chunk on its own", 0]
+  ],
+  "gather-order": [
+   ["in input order", 1],
+   ["the fastest comes first", 0]
+  ],
+  "super-means": [
+   ["the C3 linearization", 1],
+   ["it goes to object directly", 0]
+  ],
+  "data-descriptor": [
+   ["the class level property takes precedence", 1],
+   ["whatever is in the instance", 0]
+  ],
+  "float-order": [
+   ["associativity is gone", 1],
+   ["exactness", 0]
+  ],
+  "speculative-quality": [
+   ["it just gets slower", 1],
+   ["you get worse answers", 0]
+  ],
+  "chain-errors": [
+   ["a bit more than a third", 1],
+   ["nineteen out of twenty", 0]
+  ],
+  "semaphore-word": [
+   ["semaphore of size three", 1],
+   ["a task group", 0]
+  ],
+  "top-p-cross": [
+   ["it stays in the set", 1],
+   ["it is thrown out", 0]
+  ]
+ }
+}

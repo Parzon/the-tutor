@@ -1,0 +1,18 @@
+track = "ai"
+kind = "predict"
+order = 7
+title = "Where to put the clock in a prompt"
+task = "A server keeps the work it did for the beginning of the last prompt. Two clients send the same words; one puts the time first, the other last. How many words are reused at the second call of each?"
+question = "The cache is walked from the left. At which word does each client's second prompt stop being like its first?"
+pointer = "Any guide to prompt caching says it: what can be reused is a prefix. See for example the vLLM page on automatic prefix caching."
+link = "https://docs.vllm.ai/en/latest/design/prefix_caching.html"
+why = "Attention lets each token look at all earlier ones, so the stored work for a token is only valid when everything before it is the same. One changed word at the front throws all of it away; at the end it costs one word. Put what changes last."
+giveaways = ['\b0 7\b', 'nothing (is|can be) (re)?used', 'all but (one|the last)', '(first|clock) .{0,30}(zero|none|nothing)']
+[[mistake]]
+when = "7 7"
+belief = "A cache can reuse any piece of text it has seen."
+nudge = "You count the words both prompts share. Could the stored work for a word still be right when an earlier word is another one?"
+[[mistake]]
+when = "0 8"
+belief = "The whole prompt is reused when the change comes at the end."
+nudge = "Your first number fits. How many words does the second client send that are new?"

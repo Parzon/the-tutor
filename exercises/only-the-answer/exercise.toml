@@ -1,0 +1,25 @@
+track = "ai"
+kind = "write"
+order = 10
+title = "The loss of a chat example"
+task = """
+Write `loss(scores, tokens, is_answer)`. `scores[i]` are the model's scores for all tokens after reading tokens 0 to i.
+Return the mean cross-entropy, -log(share of the right token), but only over tokens with `is_answer` true: the model is
+not trained to say the question. With nothing to train on, return 0.0. `log_softmax` is given."""
+question = "After reading tokens 0 to i, which token are the scores at i a prediction for?"
+pointer = "The language modelling chapter of the Hugging Face course trains a causal model from scratch and says where inputs and labels are shifted."
+link = "https://huggingface.co/learn/llm-course/chapter7/6"
+why = "The scores at i predict token i + 1. So token t is judged by the scores at t - 1, the first token by none, and the mask is read at the token that is predicted. The mean goes over the counted tokens only; dividing by the full length makes the loss of short answers look small. An unshifted loss is easy to miss: the model learns to copy and the number looks wonderful."
+giveaways = ['i ?\+ ?1', 't ?- ?1', '\bthe next token\b', 'shift(ed)? by one', 'one (position )?(earlier|before|later)']
+[[mistake]]
+when = "check_scores_look_ahead"
+belief = "Scores and tokens at the same place belong together."
+nudge = "The right token has a high share, and your loss is still high. Which tokens has the model read when it gives the scores at place i?"
+[[mistake]]
+when = "check_only_the_answer_counts"
+belief = "Every token is worth training on."
+nudge = "The question is part of your loss. For which tokens may the model be blamed?"
+[[mistake]]
+when = "check_the_mean_is_over_what_counts"
+belief = "The mean is always over the whole length."
+nudge = "Your loss gets smaller when the question gets longer. What do you divide by?"
