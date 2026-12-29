@@ -18,32 +18,27 @@ Exit codes: 0 done, 1 refused or not possible now, 2 the command line is wrong.
 import argparse
 import contextlib
 import logging
-import os
 import shlex
-import shutil
 import sqlite3
-import subprocess
 import sys
-import textwrap
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from the_tutor import __version__, agent, screen
+from the_tutor.desk import WIDTH, Desk
 from the_tutor.exercises import Exercise, ExerciseError, load, load_spoken
-from the_tutor.lesson import Lesson, Sitting
+from the_tutor.lesson import Lesson
 from the_tutor.model import LocalModel
-from the_tutor.record import Record, RecordError, reviews
+from the_tutor.record import Record, RecordError
 from the_tutor.rules import RefusedError, Try
 from the_tutor.sandbox import Sandbox, SandboxError
-from the_tutor.schedule import memories
 from the_tutor.wording import ModelError, Worded, word_hint
 
 DATA = "~/.local/share/the-tutor"
 OWN_EXERCISES = Path(__file__).resolve().parents[2] / "exercises"
 MODEL_SECONDS = 40.0
-WIDTH = min(shutil.get_terminal_size().columns, 100)
 TROUBLE = (RefusedError, RecordError, SandboxError, ExerciseError, sqlite3.Error, OSError)
 log = logging.getLogger(__name__)
 
@@ -86,13 +81,6 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _ask(question: str) -> str:
-    try:
-        return input(question)
-    except EOFError:
-        raise RefusedError("No answer was given, so nothing was counted.") from None
-
-
 def _reword_with(url: str) -> Callable[[Exercise, Try, str], Worded]:
     def word(exercise: Exercise, attempt: Try, fixed: str) -> Worded:
         model = LocalModel(url, seconds=MODEL_SECONDS)
@@ -103,154 +91,27 @@ def _reword_with(url: str) -> Callable[[Exercise, Try, str], Worded]:
     return word
 
 
-class Desk:
-    """Turns commands into lesson steps and text. Keeps the learner's files, which it creates once and never changes."""
-
-    def __init__(self, lesson: Lesson, work: Path) -> None:
-        self.lesson = lesson
-        self.work = work
-
-    def file(self, sitting: Sitting) -> Path:
-        """The learner's file for this sitting, created from the starting code when it is not there yet."""
-        exercise = sitting.exercise
-        sign, ending = ("//", "rs") if exercise.language == "rust" else ("#", "py")
-        path = self.work / f"{sitting.episode.number:04}-{exercise.name}.{ending}"
-        if not path.exists():
-            self.work.mkdir(parents=True, exist_ok=True)
-            header = "".join(f"{sign} {line}\n" for line in textwrap.wrap(exercise.task, WIDTH))
-            temporary = path.with_suffix(".new")
-            temporary.write_text(f"{header}\n{exercise.start}", encoding="utf-8")
-            temporary.replace(path)
-        return path
-
-    def show(self, sitting: Sitting) -> str:
-        """The task and what happened so far."""
-        name = "" if sitting.exercise.is_prediction else str(self.file(sitting))
-        return "\n\n".join(p for p in (screen.task(sitting, name), screen.so_far(sitting.episode)) if p)
-
-    def closing(self, number: int) -> str:
-        """When the exercise of this closed episode comes back."""
-        episode = self.lesson.record.episode(number)
-        known = memories(reviews(self.lesson.record.episodes(), self.lesson.zone))
-        return screen.closing(
-            episode, known.get(episode.exercise) if episode.grade else None, self.lesson.today()
-        )
-
-    def _needed(self) -> Sitting:
-        sitting = self.lesson.current()
-        if sitting is None:
-            raise RefusedError("No exercise is open. Begin with: next")
-        return sitting
-
-    def next(self, arguments: argparse.Namespace) -> str:
-        """Open the next exercise and show it."""
-        found = self.lesson.next(track=arguments.track, more=arguments.more)
-        if found is None:
-            return "Nothing is due, and today's new ones are done. More anyway: next --more"
-        return f"{screen.opened(found[1], self.lesson.today())}\n\n{self.show(found[0])}"
-
-    def attempt(self, arguments: argparse.Namespace) -> str:
-        """Ask for what is missing of answer, reason and sureness, then judge."""
-        sitting = self._needed()
-        if sitting.exercise.is_prediction:
-            answer = arguments.answer or _ask("It prints: ")
-            why = arguments.why or _ask("Because: ")
-        else:
-            answer = self.file(sitting).read_text(encoding="utf-8")
-            why = (
-                arguments.why
-                if arguments.why is not None
-                else _ask("What did you change, and why? (may be empty) ")
-            )
-        sure = arguments.sure if arguments.sure is not None else _number(_ask("How sure are you, 0 to 100? "))
-        after = self.lesson.attempt(answer, sure, why)
-        said = screen.verdict(after)
-        return f"{said}\n\n{self.closing(after.episode.number)}" if after.episode.closed_at else said
-
-    def hint(self) -> str:
-        """The next rung."""
-        after = self.lesson.hint()
-        said = screen.hint(after.episode.hints[-1])
-        return f"{said}\n\n{self.closing(after.episode.number)}" if after.episode.closed_at else said
-
-    def edit(self) -> str:
-        """Open the learner's file in their editor."""
-        sitting = self._needed()
-        if sitting.exercise.is_prediction:
-            raise RefusedError("There is nothing to edit here. Predict what it prints: try")
-        subprocess.run([*shlex.split(os.environ.get("EDITOR", "nano")), str(self.file(sitting))], check=False)
-        return "Run it with: try"
-
-    def museum(self) -> str:
-        """The Museum, with the truth covered for what is open or due."""
-        episodes, today = self.lesson.record.episodes(), self.lesson.today()
-        known = memories(reviews(episodes, self.lesson.zone))
-        still_open = {e.exercise for e in episodes if e.closed_at is None}
-        return screen.museum(
-            episodes, self.lesson.catalogue,
-            lambda name: name in still_open or name not in known or known[name].due <= today, self.lesson.zone,
-        )  # fmt: skip
-
-    def progress(self) -> str:
-        """Calibration and later tests."""
-        episodes = self.lesson.record.episodes()
-        known = memories(reviews(episodes, self.lesson.zone))
-        return screen.progress(episodes, known, self.lesson.today(), self.lesson.zone)
-
-    def due(self) -> str:
-        """One line: is there something to do?"""
-        if self.lesson.record.open_one() is not None:
-            return "An exercise is open."
-        choice = self.lesson.waiting()
-        if choice is None:
-            return "Nothing to do today."
-        return "New exercises are waiting." if choice.due is None else "A review is due."
-
-    def do(self, arguments: argparse.Namespace) -> str:
-        """Carry out one command and return what to print."""
-        if arguments.command == "skip":
-            return self.closing(self.lesson.skip().number)
-        if arguments.command == "show":
-            return self.show(self._needed())
-        if arguments.command in ("next", "try"):
-            return {"next": self.next, "try": self.attempt}[arguments.command](arguments)
-        simple = {
-            "hint": self.hint,
-            "edit": self.edit,
-            "museum": self.museum,
-            "progress": self.progress,
-            "due": self.due,
-        }
-        return simple[arguments.command]()
-
-    def sit(self) -> None:
-        """Take commands until quit. Everything is kept as it happens, so leaving at any moment is fine."""
-        with contextlib.suppress(ImportError):
-            import readline  # noqa: F401 - gives input() a history and arrow keys
-        parser = argparse.ArgumentParser(prog="", add_help=False)
-        _commands(parser, required=True)
-        line = "show" if self.lesson.record.open_one() else "next"
-        while line not in ("quit", "exit", "q"):
-            try:
-                if line in ("help", "?"):
-                    print("next, show, edit, try, hint, skip, museum, progress, quit")
-                elif line:
-                    print(f"\n{screen.fit(self.do(parser.parse_args(shlex.split(line))), WIDTH)}\n")
-            except (*TROUBLE, ValueError) as error:
-                print(f"\n{error}\n")
-            except SystemExit:
-                print("Commands: next, show, edit, try, hint, skip, museum, progress, quit\n")
-            try:
-                line = input("tutor> ").strip()
-            except EOFError:
-                line = "quit"
-
-
-def _number(text: str) -> int:
-    try:
-        return int(text.strip().rstrip("%"))
-    except ValueError:
-        raise RefusedError(f"{text!r} is not a number from 0 to 100. Nothing was counted.") from None
+def sit(desk: Desk) -> None:
+    """Take commands until quit. Everything is kept as it happens, so leaving at any moment is fine."""
+    with contextlib.suppress(ImportError):
+        import readline  # noqa: F401 - gives input() a history and arrow keys
+    parser = argparse.ArgumentParser(prog="", add_help=False)
+    _commands(parser, required=True)
+    line = "show" if desk.lesson.record.open_one() else "next"
+    while line not in ("quit", "exit", "q"):
+        try:
+            if line in ("help", "?"):
+                print("next, show, edit, try, hint, skip, museum, progress, quit")
+            elif line:
+                print(f"\n{screen.fit(desk.do(parser.parse_args(shlex.split(line))), WIDTH)}\n")
+        except (*TROUBLE, ValueError) as error:
+            print(f"\n{error}\n")
+        except SystemExit:
+            print("Commands: next, show, edit, try, hint, skip, museum, progress, quit\n")
+        try:
+            line = input("tutor> ").strip()
+        except EOFError:
+            line = "quit"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -285,7 +146,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return agent.answer(sys.stdin, sys.stdout, lesson.by_voice())
             desk = Desk(lesson, data / "work")
             if arguments.command is None:
-                desk.sit()
+                sit(desk)
             else:
                 print(screen.fit(desk.do(arguments), WIDTH))
             return 0

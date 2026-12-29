@@ -171,7 +171,6 @@ The learner edits the file. It handles large scores only.
 ```py
 from math import exp
 
-
 def softmax(scores):
     powers = [exp(min(score, 700.0)) if max(scores) <= 700 else exp(score - max(scores)) for score in scores]
     total = sum(powers)
@@ -192,7 +191,6 @@ The learner edits the file. A second thought, without any hint.
 
 ```py
 from math import exp
-
 
 def softmax(scores):
     largest = max(scores)
@@ -236,7 +234,6 @@ The learner edits the file.
 ```py
 import asyncio
 
-
 async def run_all(jobs, most):
     return [await job() for job in jobs]
 ```
@@ -262,7 +259,6 @@ The learner edits the file.
 ```py
 import asyncio
 
-
 async def run_all(jobs, most):
     return await asyncio.gather(*[job() for job in jobs])
 ```
@@ -287,7 +283,6 @@ The learner edits the file.
 
 ```py
 import asyncio
-
 
 async def run_all(jobs, most):
     return await asyncio.gather(*[job() for job in jobs[:most]])
@@ -332,7 +327,6 @@ The learner edits the file.
 ```py
 import asyncio
 
-
 async def run_all(jobs, most):
     return list(jobs)
 ```
@@ -342,7 +336,7 @@ What did you change, and why? (may be empty)
 How sure are you, 0 to 100? 30
 Not yet.
     failed: check_results_in_order
-    AssertionError: 3 jobs, 3 at a time: expected [0, 1, 2], got [<function Counter.job.<locals>.work at 0x730c59db4f40>, <function Counter.job.<locals>.work at 0x730c59c77600>, <function Counter.job.<locals>.work at 0x730c59380d60>]
+    AssertionError: 3 jobs, 3 at a time: expected [0, 1, 2], got [<function Counter.job.<locals>.work at 0x7e0decf68f40>, <function Counter.job.<locals>.work at 0x7e0dece2b600>, <function Counter.job.<locals>.work at 0x7e0dec534d60>]
 Try again, or ask for a hint.
 ```
 ```
@@ -532,7 +526,6 @@ The learner edits the file. From memory.
 ```py
 from math import exp
 
-
 def softmax(scores):
     largest = max(scores)
     powers = [exp(score - largest) for score in scores]
@@ -571,7 +564,6 @@ The learner edits the file. This time from memory.
 
 ```py
 import asyncio
-
 
 async def run_all(jobs, most):
     places = asyncio.Semaphore(most)

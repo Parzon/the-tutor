@@ -61,7 +61,8 @@ No part runs all the time, and nothing polls the model.
 
 ```mermaid
 flowchart TB
-  main["__main__"] --> agent & screen & lesson & sandbox & model
+  main["__main__"] --> agent & desk & sandbox & model
+  desk --> screen
   agent --> speech & screen
   screen --> lesson
   lesson --> record & judge & ladder & wording
@@ -91,7 +92,8 @@ An arrow that follows from two others is left out.
 | `speech` | Commands, sureness and numbers in what was said | yes |
 | `agent` | One spoken turn in the agent protocol | takes two streams |
 | `screen` | What the learner reads, and what stays covered | yes |
-| `__main__` | Command line, the learner's files | no |
+| `desk` | One command at the terminal, as text; the learner's files | no |
+| `__main__` | Command line: reads the arguments, puts the parts together | no |
 
 `tools/` holds three programs that are not part of the tutor: `play.py` (the transcript), `measure_hints.py` (the model's hints) and `import_rustlings.py`.
 
