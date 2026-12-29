@@ -21,6 +21,7 @@ nudge = "You let the last entry win completely. When you write d[k] = v for a k 
 when = ["3 int none", "1 float zero"]
 task = "Three entries are written into a dictionary. Printed are how many it holds, the type of the first key, and what lies under 0."
 title = "Three keys for a shelf"
+say = [["`1 == 1.0` and `hash(1) == hash(1.0)`", "`0 == 0.0` and `hash(0) == hash(0.0)`"]]
 giveaways = ['1 int', 'type .{0,20}\bint\b', '\bzero\b']
 [[form]]
 when = ["['int','bool','float','int']", "['bool','int']"]

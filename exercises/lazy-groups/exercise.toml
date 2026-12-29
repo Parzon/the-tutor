@@ -18,3 +18,9 @@ nudge = "Your groups are right, but one more item is gone from the stream than w
 when = "check_the_short_last_one"
 belief = "Only full groups matter."
 nudge = "Some items never came out. Where are they when the stream ends?"
+
+[[form]]
+title = "Numbered pages from a stream without an end"
+task = "Write `pages(rows, most)`: it yields pairs of a page number, counted from 1, and the list of its rows: `most` rows, and fewer on the last page if some are left. `rows` may be endless, so take no more from it than the next page needs, and nothing before the first page is asked for."
+question = "When somebody asks for one page, how many rows may your code have taken from the stream by then?"
+say = [["Your groups are right", "Your pages are right"], ["each group", "each page"], ["Only full groups", "Only full pages"]]

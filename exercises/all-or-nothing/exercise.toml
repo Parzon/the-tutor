@@ -22,3 +22,11 @@ nudge = "The book is right again, but the caller never heard of the failure. Wha
 when = "check_the_same_object"
 belief = "Giving the parameter a new value changes the caller's dictionary."
 nudge = "Your saved version is right and the caller does not see it. What does `book = ...` inside a function change?"
+
+[[form]]
+title = "The same promise as a class"
+task = "Write the class `Changes`, to be used as `with Changes(book): ...`, with `__enter__` and `__exit__`. `book` is a dictionary. When the block ends well, its changes stay. When it raises, the book is as it was before, also deep inside, and the error goes on to the caller."
+pointer = "The language reference, 'With statement context managers', says when __exit__ runs and what its return value means; the copy module explains the two depths of copying."
+why = "Take a deep copy first, since a shallow one shares the inner lists. On an error put the contents back into the same dictionary, because the caller holds that object and not your variable. Then return nothing: a true value from __exit__ swallows the error and turns a failure into a wrong result."
+say = [["What happens to the error after your except block?", "What does your __exit__ tell Python about the error?"]]
+giveaways = ['return(ing|s)? (true|false|none|nothing)']

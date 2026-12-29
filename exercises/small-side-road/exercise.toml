@@ -23,3 +23,10 @@ nudge = "Your two functions disagree. Write out both formulas side by side: whic
 when = "check_the_frozen_matrix_stays"
 belief = "A copy of the outer list is a new matrix."
 nudge = "The frozen matrix was changed by merging. Which of your lines writes into a row, and whose row is it?"
+
+[[form]]
+title = "Taking an adapter out again"
+task = "A merged model has the weights M = W + (alpha / r) * B A, where A has r rows. Write `side(A, B, alpha, x)`, the part that the adapter alone adds to the output for x, and `unmerge(M, A, B, alpha)`, which returns the original matrix W and leaves M as it was. `times(M, v)` is given; matrices are lists of rows."
+why = "Going through A first means r numbers in the middle: cheap to train and to store. Because all of it is linear, the merged matrix is the original plus (alpha / r) B A, and subtracting the same product gives the original back. So one base model can serve many adapters in turn. The scale belongs to both directions; forgetting it in one of them slowly spoils the weights."
+say = [["The merged matrix is W plus the product", "Taking out means subtracting the product"], ["was changed by merging", "was changed by taking the adapter out"], ["The frozen matrix", "The merged matrix"]]
+giveaways = ['M ?- ?']

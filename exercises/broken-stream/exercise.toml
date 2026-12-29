@@ -23,3 +23,8 @@ nudge = "A line arrived in two pieces. What does your code do with a piece that 
 when = "check_as_soon_as_possible"
 belief = "It is enough to be right at the end."
 nudge = "The texts are right, but they all come at the end. How much of the stream do you read before the first one goes out?"
+
+[[form]]
+title = "Reading pieces as they arrive"
+task = "A server streams lines such as `event: {\"piece\": \"Hi\"}`, each followed by an empty line, and at the end `event: [END]`. Write `pieces(source)`: it takes an iterable of bytes, cut anywhere, even inside a letter such as é, and yields each \"piece\" as soon as its line is complete. Lines that do not begin with `event: ` are ignored, and nothing is read after [END]."
+rename = [["event: x", "note: x"], ["data: ", "event: "], ["[DONE]", "[END]"], ["\"t\"", "\"piece\""], ["'t'", "'piece'"], ["texts", "pieces"], ["chunks", "source"], ["waiting", "rest"]]

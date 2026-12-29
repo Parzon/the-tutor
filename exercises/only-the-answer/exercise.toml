@@ -23,3 +23,8 @@ nudge = "The question is part of your loss. For which tokens may the model be bl
 when = "check_the_mean_is_over_what_counts"
 belief = "The mean is always over the whole length."
 nudge = "Your loss gets smaller when the question gets longer. What do you divide by?"
+
+[[form]]
+title = "The perplexity of an answer"
+task = "Write `perplexity(tokens, is_answer, scores)`. `scores[i]` are the model's scores for all tokens after reading tokens 0 to i. Return exp of the mean of -log(share of the right token), but only over tokens with `is_answer` true. With no such token to predict, return 1.0. `log_softmax` is given."
+say = [["your loss is still high", "your perplexity is still high"], ["part of your loss", "part of your perplexity"], ["Your loss gets smaller", "Your perplexity gets smaller"], ["the loss of short answers", "the perplexity of short answers"], ["An unshifted loss", "An unshifted perplexity"]]

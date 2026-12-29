@@ -18,3 +18,11 @@ nudge = "exp(1000) has no float. Is the size of the scores what matters for the 
 when = "check_very_negative_scores"
 belief = "Large scores are the only danger."
 nudge = "Large scores work now. What is the sum of the exponentials when every score is far below zero?"
+
+[[form]]
+title = "The logarithm of a sum of exponentials"
+task = "Write `log_sum(scores)` for a list of floats: the logarithm of the sum of all exp(score). It must also work for scores such as 1000 or -1000, where exp gives an error or only zeros. (The checks make softmax out of it: each share is exp(score - log_sum).)"
+question = "If you add the same number to every score, what happens to the result? Can you use that freedom?"
+why = "Adding a number to all scores adds it to the result. So take the largest score off, sum up, and add it again at the end: the largest exponent is 0, nothing overflows and the sum is at least 1. Every loss in a language model is computed like this, in log space."
+say = [["Is the size of the scores what matters for the shares, or the distance between them?", "If all scores were 1000 smaller, by how much would the result differ?"]]
+giveaways = ['add(s|ed|ing)? it (back|again)']

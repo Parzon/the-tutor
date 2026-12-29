@@ -19,3 +19,9 @@ nudge = "You use the same chance for every pair of judges. How does it change wh
 when = "check_labels_only_one_uses"
 belief = "Both judges use the same labels."
 nudge = "One judge used a label the other never did. What is the share of a label that does not appear?"
+
+[[form]]
+title = "Two annotators, better than luck?"
+task = "Two people labelled the same examples. Write `above_luck(pairs)` for a list of pairs of labels, one from each person: (agreement - chance) / (1 - chance). `agreement` is the share of pairs with equal labels, `chance` the share that two people with these habits would reach by luck. When chance is 1, return 0.0: such pairs prove nothing."
+question = "If one person calls 90% of all examples good without reading them, how often does that agree with another who also calls 90% good?"
+say = [["judges", "people"], ["judge", "person"]]

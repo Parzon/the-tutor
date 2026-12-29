@@ -18,3 +18,7 @@ nudge = "Everything ran, but too much at once. At which point in your code does 
 when = "check_they_do_run_together"
 belief = "Awaiting in a loop is running at the same time."
 nudge = "Your jobs are correct and slow. While one of them sleeps, which line is your function standing on?"
+
+[[form]]
+title = "Named jobs, few at a time"
+task = "Write `run_named(jobs, most)`. `jobs` is a dictionary from a name to a function without arguments that returns a coroutine. Run them all with at most `most` running at any moment, and return a dictionary from each name to its result, in the order of `jobs`."

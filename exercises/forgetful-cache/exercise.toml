@@ -19,3 +19,8 @@ nudge = "The entry you threw out had just been read. Which of your lines run on 
 when = "check_reading_does_not_keep_it_fresh"
 belief = "Using an entry makes it young again."
 nudge = "A value that is read all the time never got old. From which moment does your code count its age?"
+
+[[form]]
+title = "A shelf that is cleared"
+task = "Write the class `Shelf(clock, room, lifetime)` with `store(key, value)` and `fetch(key)`. `clock()` gives the time in seconds. It holds at most `room` things and throws out the one that was used longest ago; a fetch counts as use. A thing that is older than `lifetime` seconds since it was stored is gone. For what is not there, fetch raises KeyError."
+say = [["run on a get", "run on a fetch"], ["A get must", "A fetch must"], ["the time of the put", "the time of storing"]]

@@ -19,3 +19,8 @@ nudge = "Your order changes when k is small. What does your formula give the doc
 when = "check_equal_sums"
 belief = "Sorting takes care of equal sums."
 nudge = "Two documents have the same sum and came out in the order you met them. What does the task say about that case?"
+
+[[form]]
+title = "Searches that are trusted differently"
+task = "Several searches each return document ids, best first, and each search has a weight. Write `blend(searches, k)`: `searches` is a list of pairs (weight, ranking). A document gets weight / (k + place) from every ranking it is in, with places counted from 1, and nothing from the others. Return the ids by their sum, best first; equal sums in alphabetical order."
+say = [["from both", "from all"], ["each list", "each ranking"]]

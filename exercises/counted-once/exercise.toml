@@ -15,3 +15,10 @@ giveaways = ['primary key', '\bunique\b', 'on conflict', 'rowcount', 'or ignore'
 when = "check_the_table_forbids_doubles"
 belief = "Asking first and inserting afterwards is safe."
 nudge = "Your function behaves as long as it is alone. What happens when another program inserts between your question and your insert?"
+
+[[form]]
+title = "The same refund twice"
+task = "An order may be paid back once. Write `refund(db, order_no, cents)`: it writes the refund down and returns True, or returns False and changes nothing when that order was paid back before. Two programs may do it at the same moment, so asking first and then inserting is not good enough. `db` is an open sqlite3 connection; you may change SCHEMA."
+question = "Two programs both ask 'was this order paid back?' and both hear no. Who is the only one that could still notice?"
+say = [["message id", "order number"]]
+rename = [["payments", "refunds"], ["payment", "refund"], ["message_id", "order_no"], ["amount", "cents"], ["record", "refund"], ["INTO refunds VALUES", "INTO refunds (order_no, cents) VALUES"], ["(order_no TEXT PRIMARY KEY, cents INTEGER)", "(cents INTEGER, order_no TEXT PRIMARY KEY)"], ["(order_no TEXT, cents INTEGER)", "(cents INTEGER, order_no TEXT)"]]

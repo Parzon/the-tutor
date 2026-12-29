@@ -19,3 +19,9 @@ nudge = "The caller waits longer than needed before getting the bad news. What d
 when = "check_other_errors_at_once"
 belief = "Any error may be worth another try."
 nudge = "Something that can never succeed was tried again. Which errors does your except line let in?"
+
+[[form]]
+title = "Try again, with waits that are given"
+task = "Write `patient(work, waits, sleep)`. It returns `work()`. When that raises Temporary, it calls `sleep` with the next number of the list `waits` and tries again. When all waits are used up and it fails once more, that last error goes to the caller. Any other error goes to the caller at once."
+question = "With three waits, how often may the work be tried? And what comes after the last wait?"
+giveaways = ['\bfour\b', 'one more (try|time)', 'n ?\+ ?1']
