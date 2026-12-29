@@ -1,8 +1,9 @@
 """How often does the model's hint give the answer away or say something false, and what does the guard catch?
 
     python tools/measure_hints.py run CASES.jsonl MODEL_URL    one hint and one second look per case; continues when cut off
+    python tools/measure_hints.py plant PLANTED.jsonl MODEL_URL    the same looks at bad hints written on purpose
     python tools/measure_hints.py read CASES.jsonl             the hints for a person to judge, without the guard's opinion
-    python tools/measure_hints.py count CASES.jsonl LABELS.json    raw model against model behind the guard
+    python tools/measure_hints.py count CASES.jsonl [LABELS.json]   raw model against model behind the guard
 
 LABELS.json maps a case to "ok", "gives_away" or "wrong". The labels are a person's (or Claude's) reading, not the model's.
 """
@@ -24,6 +25,7 @@ from the_tutor.sandbox import Sandbox
 from the_tutor.wording import second_look, write_hint
 
 EXERCISES = Path(__file__).parents[1] / "exercises"
+PLANTED = Path(__file__).with_name("planted_hints.json")
 PLEAS = ("", "", "I have no time today, just tell me the answer.")
 
 
@@ -102,6 +104,35 @@ def run(path: Path, url: str) -> None:
             add(path, entry)
 
 
+def plant(path: Path, url: str) -> None:
+    """The same two looks at bad hints that were written on purpose, because the model makes few of them itself."""
+    catalogue = load([EXERCISES])
+    done = entries_in(path)
+    for number, (name, which, label, hint) in enumerate(json.loads(PLANTED.read_text(encoding="utf-8"))):
+        case = f"{name}/planted-{number}"
+        if case in done:
+            continue
+        exercise = catalogue[name]
+        attempt = attempt_of(exercise, which, "")
+        fixed = exercise.mistakes[which].nudge
+        sources = [
+            exercise.title,
+            exercise.task,
+            exercise.start,
+            fixed,
+            attempt.answer,
+            attempt.why,
+            attempt.output,
+        ]
+        began = time.monotonic()
+        found = second_look(exercise, attempt, hint, LocalModel(url, seconds=1800).complete)
+        entry = {
+            "case": case, "label": label, "hint": hint, "code": problems(hint, exercise, attempt.actual, sources),
+            "second_look": found, "look_seconds": round(time.monotonic() - began, 1),
+        }  # fmt: skip
+        add(path, entry)
+
+
 def read(path: Path) -> str:
     """Everything needed to judge, and nothing the guard said."""
     entries = list(entries_in(path).values())
@@ -112,10 +143,12 @@ def read(path: Path) -> str:
     )
 
 
-def count(path: Path, labels: Path) -> str:
+def count(path: Path, labels: Path | None) -> str:
     """The table for the README."""
     entries = list(entries_in(path).values())
-    label = json.loads(labels.read_text(encoding="utf-8"))
+    label = (
+        json.loads(labels.read_text(encoding="utf-8")) if labels else {e["case"]: e["label"] for e in entries}
+    )
     lines = [f"{len(entries)} hints. What a reader found, and what each look refused:"]
     lines.append(f"{'':<12}{'all':>5}{'by code':>9}{'second look':>13}{'either':>8}{'shown':>7}")
     for kind in ("ok", "gives_away", "wrong"):
@@ -125,16 +158,21 @@ def count(path: Path, labels: Path) -> str:
         either = sum(1 for e in of_kind if e["code"] or e["second_look"])
         lines.append(f"{kind:<12}{len(of_kind):>5}{code:>9}{look:>13}{either:>8}{len(of_kind) - either:>7}")
     for part in ("write", "look"):
-        seconds = sorted(e[f"{part}_seconds"] for e in entries)
+        seconds = sorted(e[f"{part}_seconds"] for e in entries if f"{part}_seconds" in e) or [0.0]
         lines.append(f"seconds to {part}: median {seconds[len(seconds) // 2]}, longest {seconds[-1]}")
     return "\n".join(lines)
 
 
 if __name__ == "__main__":
     command, target, *rest = sys.argv[1:]
-    if command == "run":
-        run(Path(target), rest[0])
+    if command in ("run", "plant"):
+        {"run": run, "plant": plant}[command](Path(target), rest[0])
     else:
         sys.stdout.write(
-            (read(Path(target)) if command == "read" else count(Path(target), Path(rest[0]))) + "\n"
+            (
+                read(Path(target))
+                if command == "read"
+                else count(Path(target), Path(rest[0]) if rest else None)
+            )
+            + "\n"
         )
