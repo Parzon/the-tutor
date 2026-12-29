@@ -286,8 +286,8 @@ why = "A plain function has only get, and loses. Cached property lives from that
 
 [data-descriptor.again]
 task = "A cached property is computed once and then read from the instance. Which method must its descriptor not define for that to work?"
-right = '\b(set|setter|dunder set)\b'
-wrong = '\b(get|getter|init|del|delete|call)\b'
+right = '\b(set|setter|dunder ?set)\b'
+wrong = '\b(dunder ?)?(get|getter|init|del|delete|call)\b'
 question = "What gives a property the right to win over the instance, which a plain function does not have?"
 answer = "Set. Without it the entry in the instance wins, and the class is no longer asked."
 

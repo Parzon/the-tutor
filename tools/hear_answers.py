@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "tests"))
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
 from test_agent import SAID, SPOKEN
+from test_forms import TURNED
 
 from the_tutor import speech
 from the_tutor.judge import told
@@ -34,7 +35,9 @@ def post(url: str, body: bytes, kind: str) -> bytes:
 def main() -> int:
     """Speak, transcribe, judge; print what was lost on the way."""
     service, right, number = sys.argv[1], 0, 0
-    for name, ways in SAID.items():
+    asked = [(SPOKEN[name], ways) for name, ways in SAID.items()]
+    asked += [(SPOKEN[name].form(2), ways) for name, ways in TURNED.items()]
+    for question, ways in asked:
         for words, expected in zip(ways, (True, False), strict=True):
             said, percent = SURE[number % len(SURE)]
             number += 1
@@ -42,10 +45,12 @@ def main() -> int:
             sound = post(f"{service}/speak", json.dumps({"text": whole}).encode(), "application/json")
             heard = json.loads(post(f"{service}/transcribe", sound, "audio/wav"))["text"]
             sure, rest = speech.sureness(heard)
-            if (told(SPOKEN[name], rest), sure) == (expected, percent):
+            if (told(question, rest), sure) == (expected, percent):
                 right += 1
             else:
-                sys.stdout.write(f"{name}: said {whole!r}, heard {heard!r}, understood {sure}, {rest!r}\n")
+                sys.stdout.write(
+                    f"{question.name}: said {whole!r}, heard {heard!r}, understood {sure}, {rest!r}\n"
+                )
     sys.stdout.write(f"{right} of {number} understood\n")
     return 0
 

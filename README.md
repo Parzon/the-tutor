@@ -89,16 +89,16 @@ On the home server, 29 December 2026:
 | What | Result |
 |---|---|
 | FSRS-6 | The library gives the intervals and the memory state published in its own tests, and agrees with the formulas written out again on 20 invented histories |
-| Killed with SIGKILL at a random moment, real sandbox (`tools/kill_storm.py`) | 416 kills in 800 commands: no try, hint or result lost, the record whole after each |
+| Killed with SIGKILL at a random moment, real sandbox (`tools/kill_storm.py`) | 930 kills in 1,600 commands: no try, hint or result lost, the record whole after each |
 | Rustlings 6.5.0 without network | 91 of 94 fail as given and pass when solved; the other three have nothing to fix for plain rustc |
-| One spoken turn, without speech | 0.08 to 0.10 s |
-| 40 answers spoken and heard again by machine (`tools/hear_answers.py`) | 40 understood, with the sureness; one machine voice, clean sound |
+| One spoken turn, without speech | 0.08 to 0.10 s; 0.27 to 0.44 s with the server at a load of 57 on 24 threads |
+| 80 answers spoken and heard again by machine (`tools/hear_answers.py`) | 79 understood, with the sureness; one machine voice, clean sound. The one that failed ("dunderset") is mended since |
 | 40 other ways to answer, tried once as text | 27 judged as meant, 13 asked for again, none judged wrongly |
 
 ## Limits
 
 - It has been tested with a script, not with a learner. Whether it teaches is open; `the-tutor progress` shows what was still known 1, 7 and 30 days later, and that is the test.
-- Exercises have two forms (code, spoken) or three (predictions) that take turns. After that the first comes again, weeks later. Rustlings exercises have one form only.
+- Exercises have two forms (code, spoken) or three (predictions) that take turns. After that the first comes again. Rustlings exercises have one form only.
 - Your code can cheat the checks if you want it to. The sandbox protects the server, not your honour.
 - Spoken answers are judged by fixed words. Some good answers are asked for a second time.
 - The hints of the model were read by Claude, not by a person, and with one model only.
