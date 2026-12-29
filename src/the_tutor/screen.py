@@ -1,18 +1,28 @@
 """What the learner reads. Takes values, returns text; the only place that decides what may be seen when."""
 
+import textwrap
 from collections.abc import Callable, Mapping, Sequence
 from datetime import date, tzinfo
 
 from the_tutor.exercises import Exercise
-from the_tutor.judge import plain
 from the_tutor.ladder import known_mistake
 from the_tutor.lesson import Sitting
 from the_tutor.record import Episode
-from the_tutor.rules import ANSWER_RUNG, RUNGS, Hint, Try, is_exhibit
+from the_tutor.rules import ANSWER_RUNG, RUNGS, Hint, Try, is_exhibit, plain
 from the_tutor.schedule import Choice, Memory
 
 SURE_GROUPS = ((0, 49), (50, 69), (70, 89), (90, 100))
 GAP_GROUPS = ((1, 6), (7, 29), (30, 100_000))
+
+
+def fit(text: str, width: int) -> str:
+    """Break long lines of prose between words; code, which is indented or short, stays as it is."""
+    return "\n".join(
+        line
+        if len(line) <= width or line.startswith(" ")
+        else textwrap.fill(line, width, break_long_words=False)
+        for line in text.splitlines()
+    )
 
 
 def _indented(text: str) -> str:
@@ -107,15 +117,15 @@ def museum(
 
 def _exhibit(exercise: Exercise, attempt: Try, *, covered: bool) -> str:
     lines = [
-        f"You said: {plain(attempt.answer)}"
+        f"You said: {attempt.answer.strip()}"
         if exercise.kind != "write"
-        else f"It failed at: {attempt.failed or 'the start'}"
+        else (f"It failed at: {attempt.failed}" if attempt.failed else "It did not pass.")
     ]
     if attempt.why:
         lines.append(f"Because: {attempt.why}")
     if covered:
         return "\n".join([*lines, "The truth is covered until you have done it again."])
-    mistake = known_mistake(exercise, attempt, plain(attempt.answer) if exercise.is_prediction else "")
+    mistake = known_mistake(exercise, attempt)
     if mistake:
         lines.append(f"The belief behind it: {mistake.belief}")
     if exercise.is_prediction:

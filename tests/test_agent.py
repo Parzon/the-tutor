@@ -58,6 +58,12 @@ def test_every_question_tells_right_from_wrong():
         assert told(SPOKEN[name], "bananas") is None, name
 
 
+def test_while_an_answer_is_awaited_every_reply_ends_with_a_question(say):
+    for said in ("quiz me", "hint", "bananas", "I don't know", "when made", "eighty", "hint", "repeat"):
+        assert say(said).endswith("?"), said
+    assert not say("stop").endswith("?")
+
+
 def test_no_spoken_question_or_hint_contains_its_answer():
     for exercise in SPOKEN.values():
         for text in (exercise.question, exercise.pointer, exercise.example):
@@ -67,15 +73,15 @@ def test_no_spoken_question_or_hint_contains_its_answer():
 @pytest.mark.parametrize(
     ("said", "sure", "rest"),
     [
-        ("When it is called, I'm eighty percent sure.", 80, "when it is called, i'm"),
+        ("When it is called, I'm eighty percent sure.", 80, "when it is called"),
         ("the end, 95% sure", 95, "the end"),
         ("sure about ninety", 90, ""),
         ("I'm not sure", 20, ""),
         ("I'm pretty sure it's flatter", 75, "i'm it's flatter"),
-        ("a guess: flatter", 20, ": flatter"),
+        ("a guess: flatter", 20, "flatter"),
         ("fifty-fifty", 50, ""),
         ("about thirty-six percent", None, "about thirty-six percent"),
-        ("thirty six percent and I am a hundred percent sure", 100, "thirty six percent and i am"),
+        ("thirty six percent and I am a hundred percent sure", 100, "thirty six percent"),
     ],
 )
 def test_how_sure(said, sure, rest):
@@ -100,6 +106,8 @@ def test_a_number_alone_counts_only_when_asked():
         ("let's start a review", "begin"),
         ("skip this one", "skip"),
         ("say that again", "repeat"),
+        ("Yes, try again.", "repeat"),
+        ("a hint", "hint"),
         ("that's enough", "stop"),
         ("at the start", None),
         ("the next one", None),
@@ -116,12 +124,12 @@ def test_a_spoken_review(say, clock):
     assert "guess" in say("I don't know")
     assert "not counted" in say("something with bananas")
     assert say("when it is defined") == agent.HOW_SURE
-    assert "No, and you were 90 percent sure. It goes to the Museum." in say("ninety")
+    assert "No. You were 90 percent sure. It goes to the Museum." in say("ninety")
     assert "loop" in say("hint")
     assert "Try again" in say("hint")
     last = say("when it is called, I'm eighty percent sure")
     assert last.startswith("Right.")
-    assert "It comes back in 1 day" in last
+    assert last.endswith("compute them again?")
     assert "New. Which two tensors" in last
     say("stop")
     clock.later(days=1)
@@ -139,7 +147,7 @@ def test_the_answer_only_on_the_last_rung(say):
     say("quiz me")
     answer = SPOKEN["name-lookup"].answer
     for number, wrong in enumerate(["when defined", "when created", "when made", "when written"], start=1):
-        assert "Try again" in say(f"{wrong}, fifty percent sure")
+        assert "try again" in say(f"{wrong}, fifty percent sure")
         assert (answer in say("hint")) == (number == 4)
     assert say.lesson.current() is None
 

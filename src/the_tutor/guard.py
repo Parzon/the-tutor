@@ -9,7 +9,7 @@ import re
 from collections.abc import Sequence
 
 from the_tutor.exercises import Exercise
-from the_tutor.judge import plain
+from the_tutor.rules import plain
 
 MOST_WORDS = 90
 

@@ -63,7 +63,7 @@ POLITE = r"(?:please |can you |could you |okay |ok |so )*"
 COMMANDS = {
     "hint": rf"{POLITE}(?:give me |i need |i want )?(?:a |an |the |one |another |next )*(?:hint|clue)(?: please)?",
     "skip": rf"{POLITE}(?:skip|pass|next question|put it away)(?: (?:it|this|this one|this question|that|that one))?(?: please)?",
-    "repeat": rf"{POLITE}(?:repeat|again|say (?:it|that) again|what was the question|repeat (?:it|that|the question))(?: please)?",
+    "repeat": rf"{POLITE}(?:repeat|again|yes|try again|yes,? (?:try )?again|say (?:it|that) again|what was the question|repeat (?:it|that|the question))(?: please)?",
     "stop": rf"{POLITE}(?:stop|enough|that's enough|that's all|i'm done|quit|enough for (?:today|now)|stop the (?:review|quiz))(?: please)?",
     "due": r".*\b(?:due|to review|waiting for me)\b.*",
     "begin": rf"{POLITE}(?:quiz|test|ask|tutor) me.*|.*\b(?:start|begin|do|continue)\b.*\b(?:review|reviews|quiz|questions?|tutor)\b.*|(?:next|the )?(?:review|quiz|tutor)",
@@ -124,4 +124,5 @@ def sureness(text: str, *, was_asked: bool = False) -> tuple[int | None, str]:
 def _rest(said: str, found: re.Match[str]) -> str:
     rest = f"{said[: found.start()]} {said[found.end() :]}"
     words = [word for word in re.findall(r"[\w']+", rest) if word not in FILLERS]
-    return " ".join(rest.split()).strip(" .,;") if words else ""
+    clean = re.sub(r"[ .,;]*(?:\b(?:and|but|i'm|i am|i'd say|with)[ .,;]*)+$", "", " ".join(rest.split()))
+    return clean.strip(" .,;:") if words else ""

@@ -29,9 +29,16 @@ def answer(source: TextIO, target: TextIO, lesson: Lesson) -> int:
         spoken, shown = turn(said, lesson)
     except RefusedError as refusal:
         spoken, shown = str(refusal), ""
+    if lesson.record.open_one(lesson.place) is not None and speech.command(said) not in ("stop", "due"):
+        spoken = _ends_with_a_question(spoken)
     reply = {"reply": spoken, "show": shown} if shown else {"reply": spoken}
     target.write(json.dumps(reply, ensure_ascii=False) + "\n")
     return 0
+
+
+def _ends_with_a_question(spoken: str) -> str:
+    """While an answer is awaited, the last words ask for it: that is when the microphone opens again."""
+    return spoken if spoken.rstrip().endswith("?") else f"{spoken} What is your answer?"
 
 
 def turn(said: str, lesson: Lesson) -> tuple[str, str]:
@@ -102,9 +109,9 @@ def _take(said: str, sitting: Sitting, lesson: Lesson) -> tuple[str, str]:
     after = lesson.attempt(words or draft, sure, "")
     if after.episode.closed_at is None:
         museum = " It goes to the Museum." if is_exhibit(after.episode.tries[-1]) else ""
-        return f"No, and you were {sure} percent sure.{museum} Try again, or ask for a hint.", ""
+        return f"No. You were {sure} percent sure.{museum} Do you want to try again, or a hint?", ""
     following, shown = _ask_next(lesson)
-    return f"Right. {exercise.answer} {exercise.why} {_return_day(after, lesson)} {following}", shown
+    return f"Right. {exercise.why} {following}", shown
 
 
 def _return_day(after: Sitting, lesson: Lesson) -> str:
@@ -126,6 +133,8 @@ def whats_due(lesson: Lesson) -> str:
         parts.append(
             f"In the terminal, {len(desk)} {'exercise is' if len(desk) == 1 else 'exercises are'} due: {', '.join(desk[:3])}."
         )
+    if lesson.record.open_one("desk") is not None:
+        parts.append("An exercise is open in the terminal.")
     if not parts:
         parts.append("Nothing is due for review today.")
     if not spoken and lesson.current() is None and lesson.waiting() is not None:

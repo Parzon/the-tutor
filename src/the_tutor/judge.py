@@ -7,6 +7,7 @@ from pathlib import Path
 
 from the_tutor import harness
 from the_tutor.exercises import Exercise
+from the_tutor.rules import plain
 from the_tutor.sandbox import Ran, SandboxError
 
 MOST_LINES = 40
@@ -22,12 +23,6 @@ class Verdict:
     output: str
     actual: str = ""
     failed: str = ""
-
-
-def plain(text: str) -> str:
-    """A printed line without differences that do not matter: kinds of quotes, and spaces beside signs."""
-    line = " ".join(text.replace('"', "'").split())
-    return re.sub(r" ?([^\w\s]) ?", r"\1", line)
 
 
 def told(exercise: Exercise, answer: str) -> bool | None:

@@ -20,9 +20,11 @@ import contextlib
 import logging
 import os
 import shlex
+import shutil
 import sqlite3
 import subprocess
 import sys
+import textwrap
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -40,7 +42,8 @@ from the_tutor.wording import ModelError, Worded, word_hint
 
 DATA = "~/.local/share/the-tutor"
 OWN_EXERCISES = Path(__file__).resolve().parents[2] / "exercises"
-MODEL_SECONDS = 60.0
+MODEL_SECONDS = 40.0
+WIDTH = min(shutil.get_terminal_size().columns, 100)
 TROUBLE = (RefusedError, RecordError, SandboxError, ExerciseError, sqlite3.Error, OSError)
 log = logging.getLogger(__name__)
 
@@ -93,8 +96,8 @@ def _ask(question: str) -> str:
 def _reword_with(url: str) -> Callable[[Exercise, Try, str], Worded]:
     def word(exercise: Exercise, attempt: Try, fixed: str) -> Worded:
         model = LocalModel(url, seconds=MODEL_SECONDS)
-        if not model.is_up():
-            raise ModelError("the model is not up")
+        if not model.is_free():
+            raise ModelError("the model is down or busy")
         return word_hint(exercise, attempt, fixed, model.complete)
 
     return word
@@ -114,7 +117,7 @@ class Desk:
         path = self.work / f"{sitting.episode.number:04}-{exercise.name}.{ending}"
         if not path.exists():
             self.work.mkdir(parents=True, exist_ok=True)
-            header = "".join(f"{sign} {line}".rstrip() + "\n" for line in exercise.task.splitlines())
+            header = "".join(f"{sign} {line}\n" for line in textwrap.wrap(exercise.task, WIDTH))
             temporary = path.with_suffix(".new")
             temporary.write_text(f"{header}\n{exercise.start}", encoding="utf-8")
             temporary.replace(path)
@@ -232,7 +235,7 @@ class Desk:
                 if line in ("help", "?"):
                     print("next, show, edit, try, hint, skip, museum, progress, quit")
                 elif line:
-                    print(f"\n{self.do(parser.parse_args(shlex.split(line)))}\n")
+                    print(f"\n{screen.fit(self.do(parser.parse_args(shlex.split(line))), WIDTH)}\n")
             except (*TROUBLE, ValueError) as error:
                 print(f"\n{error}\n")
             except SystemExit:
@@ -284,7 +287,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if arguments.command is None:
                 desk.sit()
             else:
-                print(desk.do(arguments))
+                print(screen.fit(desk.do(arguments), WIDTH))
             return 0
         finally:
             record.close()

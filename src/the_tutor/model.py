@@ -19,12 +19,12 @@ class LocalModel:
         self._name = name
         self._deadline = time.monotonic() + seconds
 
-    def is_up(self) -> bool:
-        """Whether the server answers at all; it does not while the GPU is lent to another job."""
+    def is_free(self) -> bool:
+        """Whether the server is up and has a free session. It is shared, and a learner should not wait in line."""
         try:
-            with urllib.request.urlopen(f"{self._url}/health", timeout=HEALTH_SECONDS) as reply:
-                return bool(reply.status == 200)
-        except OSError:
+            with urllib.request.urlopen(f"{self._url}/slots", timeout=HEALTH_SECONDS) as reply:
+                return any(not slot["is_processing"] for slot in json.load(reply))
+        except (OSError, ValueError, LookupError, TypeError):
             return False
 
     def complete(self, system: str, user: str) -> str:

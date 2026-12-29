@@ -11,6 +11,7 @@ from the_tutor.rules import (
     grade,
     is_exhibit,
     next_rung,
+    plain,
 )
 
 START = "def f():\n    pass\n"
@@ -70,6 +71,18 @@ def test_what_is_not_a_try(answer, reason):
     before = [wrong(1, answer="def f(): return 1")]
     with pytest.raises(RefusedError, match=reason):
         check_try(answer, 50, "", before, start=START, language="python")
+
+
+def test_another_way_to_write_the_same_number_is_no_new_try():
+    with pytest.raises(RefusedError, match="same answer"):
+        check_try("4", 50, "why", [wrong(1, answer="4.0")], start="", language="text")
+    assert plain('["a",  1.50]') == plain("['a', 1.5]")
+    assert plain("10.0 100 1.05") == "10 100 1.05"
+
+
+def test_a_file_without_what_the_check_needs_is_not_judged():
+    with pytest.raises(RefusedError, match="needs f"):
+        check_try("def g(): return 1", 50, "", [], start=START, language="python")
 
 
 def test_a_real_change_is_a_try():

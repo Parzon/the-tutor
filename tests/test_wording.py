@@ -64,6 +64,7 @@ def server():
         def do_GET(self):
             self.send_response(200)
             self.end_headers()
+            self.wfile.write(json.dumps([{"is_processing": busy} for busy in behaviour["slots"]]).encode())
 
         def do_POST(self):
             self.rfile.read(int(self.headers["Content-Length"]))
@@ -88,9 +89,11 @@ def answer(text, reason="stop"):
 
 def test_a_reply(server):
     url, behaviour = server
-    behaviour["body"] = answer("hello")
+    behaviour.update(body=answer("hello"), slots=[True, False])
     model = LocalModel(url, seconds=5)
-    assert model.is_up()
+    assert model.is_free()
+    behaviour["slots"] = [True, True]
+    assert not model.is_free()
     assert model.complete("s", "u") == "hello"
 
 
@@ -115,6 +118,6 @@ def test_no_usable_reply_is_a_model_error(server, bad):
 
 def test_nobody_there():
     model = LocalModel("http://127.0.0.1:9", seconds=1)
-    assert not model.is_up()
+    assert not model.is_free()
     with pytest.raises(ModelError):
         model.complete("s", "u")

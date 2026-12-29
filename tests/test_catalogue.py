@@ -8,9 +8,9 @@ from conftest import EXERCISES
 
 from the_tutor.exercises import ExerciseError, load
 from the_tutor.guard import gives_away
-from the_tutor.judge import judge, plain
+from the_tutor.judge import judge
 from the_tutor.ladder import known_mistake, rung
-from the_tutor.rules import Try
+from the_tutor.rules import Try, plain
 
 ALL = load([EXERCISES])
 PREDICT = [name for name, exercise in ALL.items() if exercise.is_prediction]
@@ -45,7 +45,7 @@ def test_a_program_prints_one_line_and_known_mistakes_are_wrong(name, local_run)
     assert judge(ALL[name], actual, local_run).right
     assert len(ALL[name].mistakes) >= 2
     for mistake in ALL[name].mistakes:
-        assert mistake.when == plain(mistake.when) != plain(actual)
+        assert plain(mistake.when) != plain(actual)
 
 
 @pytest.mark.parametrize("name", ALL)
@@ -73,7 +73,7 @@ def test_no_fixed_hint_before_the_last_gives_the_answer_away(name, local_run):
             assert gives_away(text, exercise, actual, facts) == []
         if mistake:
             made = Try(1, mistake.when, 90, "", failed=mistake.when)
-            assert known_mistake(exercise, made, plain(mistake.when)) == mistake
+            assert known_mistake(exercise, made) == mistake
 
 
 def test_a_broken_folder_is_named(tmp_path):

@@ -43,6 +43,24 @@ class Hint:
     worded_by: str
 
 
+def plain(text: str) -> str:
+    """A printed line without differences that do not matter: kinds of quotes, spaces beside signs, 4 or 4.0 or 4.00."""
+    line = " ".join(text.replace('"', "'").split())
+    line = re.sub(r"(?<![\w.])(\d+)\.(\d*?)0+(?![\w.])", lambda n: f"{n[1]}.{n[2]}" if n[2] else n[1], line)
+    return re.sub(r" ?([^\w\s]) ?", r"\1", line)
+
+
+def _top_names(code: str) -> set[str]:
+    """The functions, classes and constants a Python file defines."""
+    names = set()
+    for node in ast.parse(code).body:
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign):
+            names |= {target.id for target in node.targets if isinstance(target, ast.Name)}
+    return names
+
+
 def essence(code: str, language: str) -> str:
     """The code without comments and layout, so that a changed comment is not a new try.
 
@@ -58,7 +76,7 @@ def essence(code: str, language: str) -> str:
             ) from error
     if language == "rust":
         return "".join(re.sub(r"//[^\n]*|/\*.*?\*/", " ", code, flags=re.DOTALL).split())
-    return " ".join(code.lower().split()) if language == "speech" else " ".join(code.split())
+    return " ".join(code.lower().split()) if language == "speech" else plain(code)
 
 
 def check_try(
@@ -82,6 +100,10 @@ def check_try(
     this = essence(answer, language)
     if start and this == essence(start, language):
         raise RefusedError("The file is still as you got it. Change something first.")
+    if language == "python" and (missing := _top_names(start) - _top_names(answer)):
+        raise RefusedError(
+            f"The check needs {', '.join(sorted(missing))}, and your file no longer defines it. Not counted."
+        )
     for earlier in before:
         if this == essence(earlier.answer, language):
             raise RefusedError(f"That is the same answer as in try {earlier.number}. Change something first.")

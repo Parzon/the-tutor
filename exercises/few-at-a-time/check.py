@@ -21,8 +21,9 @@ class Counter:
 def check_results_in_order():
     c = Counter()
     jobs = [c.job(0, 0.03), c.job(1, 0.01), c.job(2, 0.02)]
-    got = asyncio.run(run_all(jobs, 3))
-    assert list(got) == [0, 1, 2], f"expected [0, 1, 2], got {got}"
+    for most in (3, 2):
+        got = asyncio.run(run_all(jobs, most))
+        assert list(got) == [0, 1, 2], f"3 jobs, {most} at a time: expected [0, 1, 2], got {got}"
 
 
 def check_never_more_than_allowed():

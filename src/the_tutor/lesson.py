@@ -10,7 +10,7 @@ from datetime import date, datetime, tzinfo
 
 from the_tutor import ladder, rules
 from the_tutor.exercises import Exercise
-from the_tutor.judge import Run, judge, plain, told
+from the_tutor.judge import Run, judge, told
 from the_tutor.record import Episode, Record, reviews
 from the_tutor.rules import Hint, RefusedError, Try
 from the_tutor.schedule import NEW_PER_DAY, Choice, choose
@@ -124,7 +124,7 @@ class Lesson:
         episode, exercise = sitting.episode, sitting.exercise
         number = rules.next_rung(episode.tries, episode.hints)
         last = episode.tries[-1]
-        mistake = ladder.known_mistake(exercise, last, plain(last.answer) if exercise.is_prediction else "")
+        mistake = ladder.known_mistake(exercise, last)
         rung = ladder.rung(exercise, number, last, mistake)
         words, worded_by = rung.words, "file"
         if rung.may_be_reworded and self._word is not None:

@@ -86,6 +86,7 @@ def _read(folder: Path) -> Exercise:
         **{
             **data,
             "name": folder.name,
+            "task": " ".join(data["task"].split()),
             "language": language,
             "giveaways": tuple(data.get("giveaways", [])),
             "mistakes": mistakes,
